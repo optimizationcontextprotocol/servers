@@ -1,0 +1,302 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "ranked",
+  "layer": "problem_definition_evaluation",
+  "source": "Ranked combination of the example week: labor cost 1628 at rank 1, resolution 100, is in bucket floor(1628 / 100) = 16 and counts as 1600; rank 2 is workload spread 1 at resolution 0 plus honor_requests, soft, weight 10 x penalty 1: [1600, 11]. It applies only to a server that lists lexicographic in its combinedObjectiveForms.",
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-04"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1",
+          "hourlyCost": 20
+        },
+        {
+          "id": "e2",
+          "hourlyCost": 22.4
+        },
+        {
+          "id": "e3",
+          "hourlyCost": 24.5
+        }
+      ],
+      "coverage": [
+        {
+          "shiftType": "early",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-01",
+            "2027-03-02",
+            "2027-03-03",
+            "2027-03-04"
+          ]
+        },
+        {
+          "shiftType": "late",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-01",
+            "2027-03-02",
+            "2027-03-03",
+            "2027-03-04"
+          ]
+        },
+        {
+          "shiftType": "night",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-04"
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "employee": "e1",
+          "date": "2027-03-02",
+          "shift": null,
+          "weight": 2
+        },
+        {
+          "employee": "e3",
+          "date": "2027-03-01",
+          "shift": "late",
+          "weight": 1
+        }
+      ],
+      "fixed": [
+        {
+          "employee": "e2",
+          "date": "2027-03-01",
+          "shift": "early"
+        }
+      ],
+      "history": [
+        {
+          "employee": "e3",
+          "date": "2027-02-28",
+          "shift": "night"
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_labor_cost",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        },
+        "rank": 1,
+        "resolution": 100
+      },
+      {
+        "id": "minimize_workload_spread",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        },
+        "rank": 2,
+        "resolution": 0
+      }
+    ],
+    "constraints": [
+      {
+        "id": "coverage",
+        "instanceId": "coverage",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "min_rest",
+        "instanceId": "min_rest",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "minutes": 660,
+          "employees": []
+        }
+      },
+      {
+        "id": "max_consecutive_working_days",
+        "instanceId": "max_consecutive_working_days",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "days": 3,
+          "employees": []
+        }
+      },
+      {
+        "id": "max_shifts_per_week",
+        "instanceId": "max_shifts_per_week",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "shifts": 5,
+          "employees": []
+        }
+      },
+      {
+        "id": "honor_requests",
+        "instanceId": "honor_requests",
+        "hardness": "soft",
+        "weight": 10,
+        "parameters": {},
+        "rank": 2
+      }
+    ],
+    "solution": {
+      "schedule": [
+        {
+          "employee": "e1",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": null
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "early"
+            }
+          ]
+        },
+        {
+          "employee": "e2",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": null
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "night"
+            }
+          ]
+        },
+        {
+          "employee": "e3",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": null
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "late"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": [
+      1600.0,
+      11.0
+    ],
+    "metrics": [
+      {
+        "id": "labor_cost",
+        "value": 1628.0,
+        "reason": null
+      },
+      {
+        "id": "workload_spread",
+        "value": 1.0,
+        "reason": null
+      }
+    ],
+    "constraints": [
+      {
+        "instanceId": "coverage",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "min_rest",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "max_consecutive_working_days",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "max_shifts_per_week",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "honor_requests",
+        "violation": 1,
+        "penalty": 1,
+        "locations": [
+          {
+            "path": "/input/requests/1",
+            "amount": 1
+          }
+        ],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

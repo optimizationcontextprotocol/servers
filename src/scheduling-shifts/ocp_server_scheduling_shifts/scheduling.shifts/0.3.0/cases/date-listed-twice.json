@@ -1,0 +1,144 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "date-listed-twice",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for the rule each_employee_each_date_once. Moved from scheduling.shifts 0.2.0 case date-listed-twice, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "scheduling.shifts",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-04"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1"
+        },
+        {
+          "id": "e2"
+        },
+        {
+          "id": "e3"
+        }
+      ],
+      "fixed": [
+        {
+          "employee": "e2",
+          "date": "2027-03-01",
+          "shift": "early"
+        }
+      ],
+      "history": [
+        {
+          "employee": "e3",
+          "date": "2027-02-28",
+          "shift": "night"
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [],
+    "solution": {
+      "schedule": [
+        {
+          "employee": "e1",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": null
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "early"
+            }
+          ]
+        },
+        {
+          "employee": "e2",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": null
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "night"
+            }
+          ]
+        },
+        {
+          "employee": "e3",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": null
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "late"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "RULE_BROKEN",
+        "path": "/solution/schedule/0/days/3",
+        "message": "expected 2027-03-04 here",
+        "rule": "each_employee_each_date_once"
+      }
+    ]
+  }
+}

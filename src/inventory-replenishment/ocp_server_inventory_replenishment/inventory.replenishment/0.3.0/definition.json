@@ -1,0 +1,1037 @@
+{
+  "kind": "ProblemDefinition",
+  "id": "inventory.replenishment",
+  "version": "0.3.0",
+  "title": "Replenishment planning with a deterministic daily demand forecast",
+  "lock": {
+    "path": "lock.json",
+    "digest": {
+      "sha256": "132e6fed7a48b993e7e372ee83fed20e635454e8af289adaf6b596ae2919cb46"
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://optimizationcontextprotocol.io/problems/inventory.replenishment/0.3.0/input.json",
+    "title": "inventory.replenishment 0.3.0 input",
+    "type": "object",
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "horizon_days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 366
+      },
+      "products": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "demand": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 366,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000.0
+              }
+            },
+            "initial_stock": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "lead_time_days": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 366
+            },
+            "order_cost": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000000.0
+            },
+            "holding_cost": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000000.0
+            },
+            "unit_price": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000000.0
+            },
+            "shelf_life_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 366
+            },
+            "order_days": {
+              "type": "array",
+              "maxItems": 366,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 365
+              }
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            },
+            "lost_sale_cost": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000000.0
+            },
+            "unit_volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000.0
+            }
+          },
+          "required": [
+            "id",
+            "demand",
+            "initial_stock",
+            "lead_time_days",
+            "order_cost",
+            "holding_cost",
+            "unit_price"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "vendorData": {
+        "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+      },
+      "storage_capacity": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000000000.0
+      }
+    },
+    "required": [
+      "currency",
+      "horizon_days",
+      "products"
+    ],
+    "additionalProperties": false
+  },
+  "solutionSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://optimizationcontextprotocol.io/problems/inventory.replenishment/0.3.0/solution.json",
+    "title": "inventory.replenishment 0.3.0 solution",
+    "type": "object",
+    "properties": {
+      "orders": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "quantities": {
+              "type": "array",
+              "maxItems": 366,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            }
+          },
+          "required": [
+            "product_id",
+            "quantities"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "orders"
+    ],
+    "additionalProperties": false
+  },
+  "inputFields": [
+    {
+      "path": "/currency",
+      "description": "The ISO 4217 code of every money amount in the input and the results.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/horizon_days",
+      "description": "The number of days planned. Days are numbered from 0; day 0 is the first day of the plan.",
+      "unit": "d",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products",
+      "description": "The products planned. Each is planned on its own except where a constraint, such as storage capacity, joins them.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/demand",
+      "description": "The forecast demand for each day of the horizon, one entry per day, in units of the product. It is taken as certain. Demand that stock on hand cannot meet that day is lost, not carried to a later day.",
+      "unit": "1",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/initial_stock",
+      "description": "Units on hand before day 0's receipts. For a product with a shelf life, they count as received at the start of day 0.",
+      "unit": "1",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/lead_time_days",
+      "description": "Days from placing an order to receiving it. An order placed on day t arrives at the start of day t plus the lead time, before that day's demand; with a lead time of 0 it arrives the day it is placed.",
+      "unit": "d",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/order_cost",
+      "description": "The fixed cost of placing one order for the product, whatever its quantity.",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/holding_cost",
+      "description": "The cost of keeping one unit in stock for one day, charged on the stock at the end of each day.",
+      "unit": {
+        "currency": {
+          "fromInput": "/currency"
+        },
+        "per": "d"
+      },
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/unit_price",
+      "description": "What one unit costs to buy. A unit that expires is lost at this value.",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/shelf_life_days",
+      "description": "Days a unit can be sold after it is received: a unit received at the start of day r can be sold on days r to r plus shelf life minus 1, and is discarded at the end of the last of them. Stock is sold oldest first.",
+      "unit": "d",
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "The product does not expire.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/order_days",
+      "description": "The days on which an order for the product may be placed, such as a supplier's delivery days. Each is a day number within the horizon.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "An order may be placed on any day.",
+      "whenEmpty": "No order may be placed for the product within the horizon."
+    },
+    {
+      "path": "/products/-/lost_sale_cost",
+      "description": "The cost of one unit of demand not met, which prices a soft fill rate's shortfall.",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [
+        "fill_rate"
+      ],
+      "whenAbsent": "Lost sales have no price, so fill_rate cannot be selected soft: a soft instance needs every product's lost sale cost, in its scope or not.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/storage_capacity",
+      "description": "The volume the store holds. It limits the total volume of stock on hand after each day's receipts.",
+      "unit": "m3",
+      "presence": "optional",
+      "requiredBy": [
+        "storage_capacity"
+      ],
+      "requiredWhenSoft": [],
+      "whenAbsent": "Storage space is not limited.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/products/-/unit_volume",
+      "description": "The space one unit takes in the store.",
+      "unit": "m3",
+      "presence": "optional",
+      "requiredBy": [
+        "storage_capacity"
+      ],
+      "requiredWhenSoft": [],
+      "whenAbsent": "The product's volume is unknown: storage capacity cannot be selected, and peak storage volume is not evaluated.",
+      "whenEmpty": null
+    }
+  ],
+  "solutionFields": [
+    {
+      "path": "/orders/-/product_id",
+      "unit": null,
+      "description": "The product the order line plans."
+    },
+    {
+      "path": "/orders/-/quantities",
+      "unit": "1",
+      "description": "The units of the product ordered on each day of the horizon, one entry per day; 0 places no order that day."
+    }
+  ],
+  "issueCodes": [
+    {
+      "code": "HORIZON_MISMATCH",
+      "description": "A product's demand does not have one entry per day of the horizon."
+    }
+  ],
+  "rules": [
+    {
+      "id": "each_product_planned_once",
+      "kind": "validity",
+      "fields": [
+        "/products/-/id"
+      ],
+      "description": "The plan has exactly one order line for every product in the input."
+    },
+    {
+      "id": "known_products_only",
+      "kind": "validity",
+      "fields": [
+        "/products/-/id"
+      ],
+      "description": "Order lines name only products in the input."
+    },
+    {
+      "id": "one_quantity_per_day",
+      "kind": "validity",
+      "fields": [
+        "/horizon_days"
+      ],
+      "description": "Each order line has one quantity for each day of the horizon: the units ordered that day, 0 for no order."
+    },
+    {
+      "id": "orders_on_order_days",
+      "kind": "input_data",
+      "fields": [
+        "/products/-/order_days"
+      ],
+      "description": "A product with order days is ordered only on those days."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "total_cost",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-06
+      },
+      "description": "Ordering cost plus holding cost plus waste cost, over the horizon.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "ordering_cost",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-06
+      },
+      "description": "The sum over orders placed within the horizon (quantity above 0) of the product's order cost, including orders that arrive after the horizon.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "holding_cost",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-06
+      },
+      "description": "The sum over products and days of the stock at the end of the day, after expired units are discarded, times the product's holding cost.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "waste_cost",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-06
+      },
+      "description": "The sum over products of the units that expire within the horizon times the product's unit price.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "lost_sales",
+      "unit": "1",
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-09
+      },
+      "description": "Units of demand not met, summed over products and days.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "fill_rate",
+      "unit": "1",
+      "tolerance": {
+        "relative": 0,
+        "absolute": 1e-09
+      },
+      "description": "Units of demand met divided by units demanded, over all products and days; 1 when nothing is demanded.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "expired_units",
+      "unit": "1",
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-09
+      },
+      "description": "Units that expire within the horizon, summed over products. Stock still on hand at the end of the horizon is not counted, whatever its age.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "order_count",
+      "unit": "1",
+      "tolerance": {
+        "relative": 0,
+        "absolute": 0
+      },
+      "description": "The number of orders placed: product-days with a quantity above 0.",
+      "definedBy": {
+        "kind": "base",
+        "id": "inventory.replenishment",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "peak_storage_volume",
+      "unit": "m3",
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-09
+      },
+      "description": "The largest total volume of stock on hand after a day's receipts, before that day's demand. Not evaluated, with a reason, when a product has no unit volume.",
+      "definedBy": {
+        "kind": "constraint",
+        "id": "storage_capacity",
+        "version": "0.1.0"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "minimize_total_cost",
+      "metric": "total_cost",
+      "direction": "minimize",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "scale",
+          "unit": {
+            "fromInput": "/currency"
+          },
+          "whenAbsent": null,
+          "description": "The objective's value is divided by it in the combined objective, so that objectives in different units trade off on chosen terms; for example the total cost of a plan the client has."
+        }
+      ],
+      "definedBy": {
+        "kind": "objective",
+        "id": "minimize_total_cost",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "minimize_lost_sales",
+      "metric": "lost_sales",
+      "direction": "minimize",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "scale",
+          "unit": "1",
+          "whenAbsent": null,
+          "description": "The objective's value is divided by it in the combined objective, so that objectives in different units trade off on chosen terms; for example the lost sales of a plan the client has."
+        }
+      ],
+      "definedBy": {
+        "kind": "objective",
+        "id": "minimize_lost_sales",
+        "version": "0.1.0"
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "fill_rate",
+      "description": "Each product in scope meets at least `minimum` of its demand over the horizon. A product's fill rate is units met over units demanded, and 1 when it has no demand. The violation is the sum over products of the minimum minus the fill rate, where positive.",
+      "unit": "1",
+      "penaltyUnit": {
+        "fromInput": "/currency"
+      },
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "minimum": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.95
+          },
+          "products": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "minimum",
+          "unit": "1",
+          "whenAbsent": null,
+          "description": "The least fill rate each product in scope must reach, from 0 to 1."
+        },
+        {
+          "name": "products",
+          "unit": null,
+          "whenAbsent": "Every product.",
+          "description": "The IDs of the products in scope. An empty list, like an absent one, means every product."
+        }
+      ],
+      "location": "A product in scope whose fill rate is below the minimum.",
+      "penalty": "The sum over located products of the minimum minus the fill rate, times the product's total demand, times its lost sale cost: what the sales short of the target are worth.",
+      "satisfiedWithin": 1e-09,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "fill_rate",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "days_of_stock",
+      "description": "At the end of each day, each product's stock covers at least `minimum_days` days of its following forecast demand. Cover is counted day by day from the next day: a day whose demand the remaining stock meets counts 1 (a day with no demand always does), and the first day it cannot meet counts the fraction it can. Stock that covers every remaining day of the horizon satisfies the constraint, so the last day always does. The violation is the sum over products and days of the minimum minus the cover, where positive.",
+      "unit": "d",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "minimum_days": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 366
+          }
+        },
+        "required": [
+          "minimum_days"
+        ],
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "minimum_days",
+          "unit": "d",
+          "whenAbsent": null,
+          "description": "The days of following demand the closing stock must cover."
+        }
+      ],
+      "location": "A product on a day whose closing stock covers fewer days than the minimum. The path is the product; the detail gives the day.",
+      "locationDetailSchema": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "day"
+        ],
+        "additionalProperties": false
+      },
+      "penalty": null,
+      "satisfiedWithin": 1e-09,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "days_of_stock",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "storage_capacity",
+      "description": "On each day, the stock on hand after that day's receipts, before its demand, takes at most the storage capacity: the sum over products of units times unit volume. The violation is the sum over days of the volume above the capacity.",
+      "unit": "m3",
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "A day on which stock takes more volume than the capacity. The path is the storage capacity; the detail gives the day.",
+      "locationDetailSchema": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "day"
+        ],
+        "additionalProperties": false
+      },
+      "penalty": null,
+      "satisfiedWithin": 1e-09,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "storage_capacity",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "waste_limit",
+      "description": "Each product has at most `maximum` units expire within the horizon. Only products with a shelf life can break it. The violation is the sum over products of expired units above the maximum.",
+      "unit": "1",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "maximum": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000.0,
+            "default": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "maximum",
+          "unit": "1",
+          "whenAbsent": null,
+          "description": "The most units of one product that may expire over the horizon."
+        }
+      ],
+      "location": "A product with more expired units than the maximum.",
+      "penalty": null,
+      "satisfiedWithin": 1e-09,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "waste_limit",
+        "version": "0.1.0"
+      }
+    }
+  ],
+  "combinedObjective": {
+    "form": "weighted_sum",
+    "value": "number",
+    "description": "The sum over selected objectives of weight times value divided by scale, plus the sum over soft instances of weight times penalty. The two objectives are in different units, so a client that selects both should send scales.",
+    "tolerance": {
+      "relative": 1e-09,
+      "absolute": 1e-06
+    }
+  },
+  "combinedObjectiveForms": [
+    {
+      "form": "weighted_sum",
+      "value": "number",
+      "description": "The sum over selected objectives of weight times value divided by scale, plus the sum over soft instances of weight times penalty. The two objectives are in different units, so a client that selects both should send scales.",
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-06
+      }
+    },
+    {
+      "form": "lexicographic",
+      "value": "ordered_list",
+      "description": "Core's ranked form, for a selection that gives its objectives and soft instances ranks, a lower rank counting first. An objective's value is rounded down to its bucket, floor(value / resolution) times the resolution, a value within Core's numeric tolerance of a bucket edge counting as on that edge; then negated when maximized; its term is its weight times that, divided by its scale. A soft instance's term is its weight times its penalty. The value lists each rank's sum of terms, one item per rank used, the lowest rank first, compared item by item.",
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-06
+      }
+    }
+  ],
+  "vendorData": [],
+  "openEnums": [],
+  "evaluator": {
+    "path": "evaluator.py",
+    "digest": {
+      "sha256": "141dfb6a0a1e0994d51e356338fbe2676f4faa9e24e79aad781a89198b0db6c6"
+    },
+    "command": [
+      "python3",
+      "evaluator.py"
+    ]
+  },
+  "cases": [
+    {
+      "path": "cases/days-of-stock-short.json",
+      "digest": {
+        "sha256": "077b6070e90b37cf9fb4ee711289f4328b6b5ae64b219ffd7b54cfd17a2aa8fc"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/duplicate-product.json",
+      "digest": {
+        "sha256": "84093322a3173dd4f78e4ad077bda1caf6e3c58189b6175db5c38ac6b7677841"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/feasible-plan-minimize-total-cost.json",
+      "digest": {
+        "sha256": "ebace11d80a7af9991189deb6f9f59290e248086b8d545aacfa8c03fead98056"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/feasible-plan.json",
+      "digest": {
+        "sha256": "d6eb0fb916a48f341b8ab79b06f0da0ff6c9dd0eacca35ee431964e98648dfd2"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/fill-rate-below-minimum.json",
+      "digest": {
+        "sha256": "3f1b672c05273fe868ab6a80aa4e317b8d07a9488e4d7e29f130a1cc31a18a1d"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/fill-rate-scope-and-empty-scope.json",
+      "digest": {
+        "sha256": "0c1bac7eba0ee3e7fba86b8ebe0e4988fca1a95ff91876bc8462f5b768867c8d"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/fill-rate-scope-unknown-product.json",
+      "digest": {
+        "sha256": "1c937853ab857411384bc27ce5f5e9c08ccc8e19a9a29a52f4ad391e6c6bedc9"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/fill-rate-soft-with-scales-minimize-lost-sales.json",
+      "digest": {
+        "sha256": "fae5edf4d6e81adeb0c239682c339de2c6439e3237d94e68a07d262b5d73771f"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/fill-rate-soft-with-scales.json",
+      "digest": {
+        "sha256": "8c2601c9e4744267b57e51f9f8b77cb70dd84d4e364a96f5d3c5db836faf4348"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/horizon-mismatch.json",
+      "digest": {
+        "sha256": "a566da59804f6af6e2f07d96ca78fa351b5b5b4954e1af136920b1ff9b4d27b8"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/infeasible-no-order-days.json",
+      "digest": {
+        "sha256": "17737476285568b7ad4e6fdac822639f756c9fb8268941caf463fbb09cbce33d"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/infeasible-stock-expires-unsold.json",
+      "digest": {
+        "sha256": "d725bc27095b9b79fdafd1400a44cec071e2347be7be38ee6f7ed5ad8361282d"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/input-breaks-schema.json",
+      "digest": {
+        "sha256": "65e0e6d324e209c4067a0c28457a608c6287a9c510b31dc26f86c8045f305707"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/instance-id-in-two-parts.json",
+      "digest": {
+        "sha256": "58e6cc5c0815a5aa2d3309ee1bec17c404e8b1777093f8a2e597ff952cb46529"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/lost-sale-cost-missing-outside-scope.json",
+      "digest": {
+        "sha256": "273c18d3e5051a98ec5eb2c5f70788ec590660f5ac5d433b3803bae06addd749"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/lost-sale-cost-missing-when-soft.json",
+      "digest": {
+        "sha256": "f6cf9a76347522cf7c08144358482c08cb94b37209f8f03823af6d410c170643"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/order-day-outside-horizon.json",
+      "digest": {
+        "sha256": "9e773977bb151a144e32af418e25ede60c9d47dee41adcf2741c6870bf110bcf"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/order-days-empty.json",
+      "digest": {
+        "sha256": "dbcf48c5545c4f083804870ce5d7c72d29a8e8fb04c0e347d6c6f70dfc04bb21"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/order-on-a-closed-day.json",
+      "digest": {
+        "sha256": "121496af4ec84cd1b06e63c17b4144c04977da075560aac6f6d3f0af2610f6cc"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/page-example.json",
+      "digest": {
+        "sha256": "7bf781e8ddb78fb7db4840b8c2f4c92ebc33f205438336befdf55c6edd8f8421"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/product-not-planned.json",
+      "digest": {
+        "sha256": "1e100e12e7e83ef9352bb63b9a8d1a9f01e9d2d68547f48493b0a4321bb3db8d"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/product-planned-twice.json",
+      "digest": {
+        "sha256": "62afbaca3dfc4165122cb6617f2d96491270d6bd2bcc6afc941fa82c36e37305"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/ranked-without-a-rank.json",
+      "digest": {
+        "sha256": "25b1dcd48a1be6218f32cf4454a814564f771c498b6b563862b71ccf83e14fef"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/ranked.json",
+      "digest": {
+        "sha256": "429cf3d884c4700790a4a32280a29e74f9837d5bbf988db3371ce1ea32bb1694"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/same-day-delivery.json",
+      "digest": {
+        "sha256": "6b01c82c42cf2a5041fd472707bc82a383b577193a88cc17f778ad06c7c8db13"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/storage-capacity-exceeded.json",
+      "digest": {
+        "sha256": "4677dc90f621f0f6974d8f305808d81e12131acc0c30b123be3f71671d0009cf"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/storage-capacity-missing.json",
+      "digest": {
+        "sha256": "5bf24db7b8f89d325712a5720143dbbd6d97cc0df10747123cf8be49fc590fc0"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/unit-volume-absent.json",
+      "digest": {
+        "sha256": "55c98fe6b7a817a3a7e40b68b8da26d49dcffc39d5ed0d99a439694bb0ef6cf6"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/unknown-product.json",
+      "digest": {
+        "sha256": "f807f2a53f635e4709d620233a8658cc0e7860dea266a680a0eb2361e68c480c"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/valid-input.json",
+      "digest": {
+        "sha256": "e613a6be913cd2146bdd98483f4bc89e79721abce54e0cf65c0fbaea8ae167b6"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/vendor-data-ignored.json",
+      "digest": {
+        "sha256": "eb0831ddbd410a47b459e43efec2572d676da90d5c713deb312520cae634ff01"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/waste-over-limit.json",
+      "digest": {
+        "sha256": "ac0f0e617f1770572286e152a53775faad56d5766082ee56e547185eb66b0693"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/weighted-sum-of-every-part.json",
+      "digest": {
+        "sha256": "c90007f1a3fbf4f3d2f6241fc3e00143d230fa61bcf7c15cdfc8d84d797fe082"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/wrong-number-of-days.json",
+      "digest": {
+        "sha256": "5956d13b683eb15b245db27a13ae75dc9a3f71d508eff5d1d06a2e691358bf2b"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/zero-demand.json",
+      "digest": {
+        "sha256": "175f201399739814d426ef1cc0e41eeb12a7ccc2be8d7ee10b6342d9f8ddb0af"
+      },
+      "layer": "problem_definition_evaluation"
+    }
+  ],
+  "tolerance": {
+    "relative": 1e-09,
+    "absolute": 1e-09
+  }
+}

@@ -1,0 +1,1068 @@
+{
+  "kind": "ProblemDefinition",
+  "id": "scheduling.shifts",
+  "version": "0.2.0",
+  "title": "Shift scheduling: a shift or a day off for each employee on each date",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "scheduling.shifts 0.2.0 input",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "horizon",
+      "shiftTypes",
+      "employees"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "horizon": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end"
+        ],
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "vendorData": {
+            "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+          }
+        }
+      },
+      "shiftTypes": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "start": {
+              "type": "string",
+              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+            },
+            "end": {
+              "type": "string",
+              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            }
+          }
+        }
+      },
+      "employees": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hourlyCost": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            }
+          }
+        }
+      },
+      "coverage": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shiftType",
+            "min"
+          ],
+          "properties": {
+            "shiftType": {
+              "type": "string",
+              "minLength": 1
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dates": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            }
+          }
+        }
+      },
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "employee",
+            "date",
+            "shift"
+          ],
+          "properties": {
+            "employee": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "shift": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            }
+          }
+        }
+      },
+      "fixed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "employee",
+            "date",
+            "shift"
+          ],
+          "properties": {
+            "employee": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "shift": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            }
+          },
+          "description": "A shift or day off decided in advance."
+        }
+      },
+      "history": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "employee",
+            "date",
+            "shift"
+          ],
+          "properties": {
+            "employee": {
+              "type": "string",
+              "minLength": 1
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "shift": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            }
+          },
+          "description": "A shift or day off before the horizon."
+        }
+      },
+      "vendorData": {
+        "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+      }
+    }
+  },
+  "solutionSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "scheduling.shifts 0.2.0 solution",
+    "description": "For each employee, the shift type or day off on each date of the horizon.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schedule"
+    ],
+    "properties": {
+      "schedule": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "employee",
+            "days"
+          ],
+          "properties": {
+            "employee": {
+              "type": "string",
+              "minLength": 1
+            },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "shift"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "shift": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "inputFields": [
+    {
+      "path": "/currency",
+      "description": "The ISO 4217 code of the money unit of hourly costs.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "An arbitrary money unit, the same throughout the input.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/horizon",
+      "description": "The planning dates, from start to end, both included. Dates and times are local, without a time zone: every date has 24 hours.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/shiftTypes",
+      "description": "The kinds of shift an employee can work. At least one.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/shiftTypes/-/start",
+      "description": "Clock time the shift starts, HH:MM, on the date it is held.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/shiftTypes/-/end",
+      "description": "Clock time the shift ends, HH:MM. At or before the start time, the shift ends the next day, so equal times make a 24-hour shift.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/employees",
+      "description": "The people to schedule. At least one.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/employees/-/hourlyCost",
+      "description": "What one hour of the employee's work costs.",
+      "unit": {
+        "currency": {
+          "fromInput": "/currency"
+        },
+        "per": "h"
+      },
+      "presence": "optional",
+      "requiredBy": [
+        "minimize_labor_cost"
+      ],
+      "requiredWhenSoft": [],
+      "whenAbsent": "Unknown: labor_cost is null.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/coverage",
+      "description": "Coverage rows: how many employees work a shift type on given dates.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [
+        "coverage"
+      ],
+      "requiredWhenSoft": [],
+      "whenAbsent": "No coverage rows.",
+      "whenEmpty": "No rows: the coverage constraint always holds."
+    },
+    {
+      "path": "/coverage/-/min",
+      "description": "The fewest employees on the shift type on each of the row's dates.",
+      "unit": "1",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/coverage/-/max",
+      "description": "The most employees on the shift type on each of the row's dates.",
+      "unit": "1",
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "No upper limit.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/coverage/-/dates",
+      "description": "The dates the row applies on. At least one when given.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "Every date of the horizon.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/requests",
+      "description": "What employees ask for: a shift type, or a day off (shift null), on a date.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "No requests.",
+      "whenEmpty": "No requests."
+    },
+    {
+      "path": "/requests/-/weight",
+      "description": "How much the request counts when honor_requests is soft: its penalty when not met.",
+      "unit": "1",
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [
+        "honor_requests"
+      ],
+      "whenAbsent": "No weight: honor_requests can be selected only hard.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/fixed",
+      "description": "Entries decided in advance: the employee holds this shift type, or a day off (shift null), on this date.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "Nothing is fixed.",
+      "whenEmpty": "Nothing is fixed."
+    },
+    {
+      "path": "/history",
+      "description": "Shifts worked before the horizon, for rest, overlap and consecutive days across its start. An entry with shift null is a day off.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "No shifts before the horizon: every earlier date is a day off.",
+      "whenEmpty": "No shifts before the horizon: every earlier date is a day off."
+    }
+  ],
+  "solutionFields": [
+    {
+      "path": "/schedule/-/employee",
+      "description": "The employee the row is for.",
+      "unit": null
+    },
+    {
+      "path": "/schedule/-/days/-/date",
+      "description": "A date of the horizon.",
+      "unit": null
+    },
+    {
+      "path": "/schedule/-/days/-/shift",
+      "description": "The shift type the employee works on the date, or null for a day off.",
+      "unit": null
+    }
+  ],
+  "issueCodes": [
+    {
+      "code": "DUPLICATE_ENTRY",
+      "description": "A second fixed or history entry for the same employee and date."
+    },
+    {
+      "code": "DATE_OUT_OF_RANGE",
+      "description": "The horizon ends before it starts; a coverage, request or fixed date is outside the horizon; or a history date is not before it."
+    },
+    {
+      "code": "MAX_BELOW_MIN",
+      "description": "A coverage row's max is below its min."
+    }
+  ],
+  "rules": [
+    {
+      "id": "each_employee_each_date_once",
+      "kind": "validity",
+      "fields": [
+        "/employees",
+        "/horizon"
+      ],
+      "description": "The schedule has one row per employee, and each row lists every date of the horizon once, in order, with a shift type or null for a day off."
+    },
+    {
+      "id": "known_ids_only",
+      "kind": "validity",
+      "fields": [
+        "/employees",
+        "/shiftTypes"
+      ],
+      "description": "The schedule names only employees and shift types in the input."
+    },
+    {
+      "id": "no_overlapping_shifts",
+      "kind": "validity",
+      "fields": [
+        "/shiftTypes",
+        "/history"
+      ],
+      "description": "An employee's shifts, history included, do not overlap in time: each starts at or after the end of the one before."
+    },
+    {
+      "id": "fixed_assignments_held",
+      "kind": "input_data",
+      "fields": [
+        "/fixed"
+      ],
+      "description": "Each fixed entry is in the schedule as given: that shift type, or a day off."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "labor_cost",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-09
+      },
+      "description": "The sum over the shifts in the schedule of the shift's length in hours times its employee's hourly cost. Null, with a reason, when an employee has no hourly cost."
+    },
+    {
+      "id": "workload_spread",
+      "unit": "h",
+      "tolerance": {
+        "relative": 1e-09,
+        "absolute": 1e-09
+      },
+      "description": "The most hours any employee works in the horizon minus the fewest. History does not count."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "minimize_labor_cost",
+      "metric": "labor_cost",
+      "direction": "minimize",
+      "parametersSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1
+          }
+        }
+      },
+      "parameterFields": [
+        {
+          "name": "scale",
+          "unit": {
+            "fromInput": "/currency"
+          },
+          "whenAbsent": null,
+          "description": "What the combined objective divides the value by, so that objectives in different units can be weighed; a typical value, such as the metric on a plan you have, is a good choice."
+        }
+      ]
+    },
+    {
+      "id": "minimize_workload_spread",
+      "metric": "workload_spread",
+      "direction": "minimize",
+      "parametersSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1
+          }
+        }
+      },
+      "parameterFields": [
+        {
+          "name": "scale",
+          "unit": "h",
+          "whenAbsent": null,
+          "description": "What the combined objective divides the value by, so that objectives in different units can be weighed; a typical value, such as the metric on a plan you have, is a good choice."
+        }
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "coverage",
+      "unit": "1",
+      "description": "On each of a coverage row's dates, the number of employees on its shift type is at least its min and at most its max. The violation is the sum over rows and their dates of the employees short of min plus the employees over max.",
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "A coverage row on a date it is not met: the row, with the date as detail.",
+      "locationDetailSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The date on which the row is not met.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "penalty": null,
+      "satisfiedWithin": 0
+    },
+    {
+      "id": "min_rest",
+      "unit": "min",
+      "description": "Between the end of an employee's shift and the start of their next, at least `minutes` pass. A day off between them does not matter; only the time does. The last shift in history counts before the first in the horizon. The violation is the sum over shifts in the horizon of the minutes short.",
+      "parametersSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minutes"
+        ],
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "employees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": []
+          }
+        }
+      },
+      "parameterFields": [
+        {
+          "name": "minutes",
+          "unit": "min",
+          "whenAbsent": null,
+          "description": "The shortest rest between the end of one shift and the start of the next."
+        },
+        {
+          "name": "employees",
+          "unit": null,
+          "whenAbsent": null,
+          "description": "The employees the instance applies to, by ID. Empty: every employee."
+        }
+      ],
+      "location": "A shift that starts too soon after the employee's previous one: its entry in the schedule.",
+      "penalty": null,
+      "satisfiedWithin": 0
+    },
+    {
+      "id": "max_consecutive_working_days",
+      "unit": "d",
+      "description": "No employee works more than `days` dates in a row. A date is worked when a shift starts on it; a run continues into history. The violation is the sum over runs that end in the horizon of their length minus `days`, where positive.",
+      "parametersSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "days"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "employees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": []
+          }
+        }
+      },
+      "parameterFields": [
+        {
+          "name": "days",
+          "unit": "d",
+          "whenAbsent": null,
+          "description": "The most dates in a row an employee works."
+        },
+        {
+          "name": "employees",
+          "unit": null,
+          "whenAbsent": null,
+          "description": "The employees the instance applies to, by ID. Empty: every employee."
+        }
+      ],
+      "location": "A run that is too long: the entry of its last date in the horizon.",
+      "penalty": null,
+      "satisfiedWithin": 0
+    },
+    {
+      "id": "max_shifts_per_week",
+      "unit": "1",
+      "description": "No employee works more than `shifts` shifts in a week. Weeks are seven-date blocks from the horizon's start; the last may be shorter and has the same limit. History does not count. The violation is the sum over employees and weeks of the shifts over the limit.",
+      "parametersSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shifts"
+        ],
+        "properties": {
+          "shifts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "employees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": []
+          }
+        }
+      },
+      "parameterFields": [
+        {
+          "name": "shifts",
+          "unit": "1",
+          "whenAbsent": null,
+          "description": "The most shifts an employee works in one week."
+        },
+        {
+          "name": "employees",
+          "unit": null,
+          "whenAbsent": null,
+          "description": "The employees the instance applies to, by ID. Empty: every employee."
+        }
+      ],
+      "location": "An employee's week over the limit: the employee's row, with the week's first and last dates as detail.",
+      "locationDetailSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The week: its first and last dates.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "penalty": null,
+      "satisfiedWithin": 0
+    },
+    {
+      "id": "honor_requests",
+      "unit": "1",
+      "description": "Each request is met: on its date, the employee holds the shift type asked for, or a day off if it asks for one. The violation is the number of requests not met.",
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "A request not met: the request.",
+      "penalty": "The sum of the weights of the requests not met.",
+      "satisfiedWithin": 0
+    }
+  ],
+  "combinedObjective": {
+    "form": "weighted_sum",
+    "value": "number",
+    "tolerance": {
+      "relative": 1e-09,
+      "absolute": 1e-09
+    },
+    "description": "Each selected objective's weight times its metric divided by its scale, plus each soft instance's weight times its penalty."
+  },
+  "openEnums": [],
+  "evaluator": {
+    "path": "evaluator.py",
+    "digest": {
+      "sha256": "b84c3caa6fb821b20bcfa5ca298818c8266406056718e0e17e759e6c6f3c3f65"
+    },
+    "command": [
+      "python3",
+      "evaluator.py"
+    ]
+  },
+  "cases": [
+    {
+      "path": "cases/constraint-not-offered.json",
+      "digest": {
+        "sha256": "605c1e9831a2e5660e35334525a61fdd90eafa4cf2fdce2c6f23d89c30e0fe23"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/coverage-dates-left-out.json",
+      "digest": {
+        "sha256": "8cf875e60c79ef58c0e5a88a430d8441340c202d09fcacd1799451105cae62a6"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/coverage-empty.json",
+      "digest": {
+        "sha256": "851e46a42a329832cc9806339a1c2c6f73b52666d88cd7bc4fb088efb31277f9"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/coverage-max-below-min.json",
+      "digest": {
+        "sha256": "ac2444a79a1abfbe4eceb7df8ee7726baea78b5f9f2f45360ee5a0a8da332c18"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/coverage-max-left-out.json",
+      "digest": {
+        "sha256": "b6b1c1bc3c109cd46da4a61e11836c4e49df726873e2ab28482d13162accc532"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/coverage-not-met.json",
+      "digest": {
+        "sha256": "675b819989044bc8e7ba7ac2c7a7660fd54816d4a33cdb89f5d42cf2746b48ec"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/coverage-selected-without-rows.json",
+      "digest": {
+        "sha256": "f39338e59ec121d234be27f4a4feff515f2ebf979ff7753d1c96e32f08f949e0"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/currency-left-out.json",
+      "digest": {
+        "sha256": "33441b64fc789d31b67a40b0bdb2e6a36a1a62b1f20cf44fc629a776846fea0e"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/date-listed-twice.json",
+      "digest": {
+        "sha256": "64b9fd44c5992083f68b20393a6aef04575c2c8b422d1570b67fab3decc606df"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/early-after-night.json",
+      "digest": {
+        "sha256": "a299e2f9b88880e992e7582cc97449fc0159a7ce26b6270fc3c051151ac7cbec"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/employee-id-twice.json",
+      "digest": {
+        "sha256": "2861f880183c1df18bd47b3bee3ff65ca27f07b6b32c68fbf28da051aba97b9d"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/fixed-date-outside-horizon.json",
+      "digest": {
+        "sha256": "7498244c210c170853097b1eb303379820b914781f96657e4f8509631875c739"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/fixed-empty.json",
+      "digest": {
+        "sha256": "21fb2607dbc93419181d305bc09479c34740b9ec1febd9325d408439918acb4d"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/fixed-left-out.json",
+      "digest": {
+        "sha256": "bad626275300576b191401ac219926c1fc6d8974dff78dde1e5b0b0247eaefa0"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/fixed-shift-not-held.json",
+      "digest": {
+        "sha256": "7aed032b42be97ce12e10b3ee0169913d2a423aec2a72139412d98387f776100"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/hard-requests-without-weights.json",
+      "digest": {
+        "sha256": "b56caf73de02cafcf686b857409b00e278f5d941ff67bdc73b69751ff506b979"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/history-empty.json",
+      "digest": {
+        "sha256": "5058471f44fb4502ffd06832307fddbe57573fb73837e42fb93f976359d9a2c1"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/history-entry-twice.json",
+      "digest": {
+        "sha256": "c46253a92e511fa3796bfed3b69a97b418424c41a53d4b3d8358cb2a325dea78"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/history-left-out.json",
+      "digest": {
+        "sha256": "e6bbbf117f0d4fdae1077bfc773b01cf302dc31bde3651df214505f27ac9efc9"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/horizon-missing.json",
+      "digest": {
+        "sha256": "33e58b6aa5b897d6435333c51ab70d2b493b6f097a9ceb1faeeadeff4567e550"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/hourly-costs-left-out.json",
+      "digest": {
+        "sha256": "073c8ba365b06874cbb1576fcb2a04fb40e868a999ae00b2bfaae7fd00e16c14"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/input-valid.json",
+      "digest": {
+        "sha256": "4aaca17d09b7e47cce13065edbd04223e616c6b0397684cac25489747f451d69"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/labor-cost-without-hourly-cost.json",
+      "digest": {
+        "sha256": "cc9c931f580eb41c73e3eb624133b4c5d3fdde4d674ca4b16e508892b48107eb"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/request-names-unknown-employee.json",
+      "digest": {
+        "sha256": "2d1c98514a5c3eca06f91a6a0a8910a2f43f14ff4db2218db00ad963edd880e6"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/requests-empty.json",
+      "digest": {
+        "sha256": "0443bcce257120a0df96493a35a4d126ad4c752a4cc25ef10db006a6ac271dc7"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/requests-left-out.json",
+      "digest": {
+        "sha256": "84d0bcc44826392b148ee3f700cb87e5e73a0da5c95cd1791ac864246a7759ff"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/requests-not-met.json",
+      "digest": {
+        "sha256": "65e0278a356225e7ea5ec4a6d73c23970262a8d7c121490cb4e9d451eae94048"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/rest-too-short.json",
+      "digest": {
+        "sha256": "09a18a80f0ce168d2bb1472165132ef488878fff784261973164332c2bbb3d57"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/run-too-long.json",
+      "digest": {
+        "sha256": "48de4366fdd527d0ebbaa7b8e5c0ce2c13a06144201a02cb5f7810c043857f94"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/scope-names-unknown-employee.json",
+      "digest": {
+        "sha256": "1998304a7fcdd1c12a6659daef13cb302994a1b5359b7db5d4aa63ac2022d41a"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/soft-requests-without-weights.json",
+      "digest": {
+        "sha256": "6a0824136069b5ea91834cec8fc67c6c01ad90ee00cd4e82e78e455191472d36"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/unknown-shift-type.json",
+      "digest": {
+        "sha256": "7570fbb198f42187bc668f96ac38c1e9b9575018093c67db7c6e91b2cf6596fe"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/vendor-data-ignored.json",
+      "digest": {
+        "sha256": "548208bdd345f7083598db61810cd91f95a2a8a2a47ce2179b35d1d97843b7ff"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/week-feasible.json",
+      "digest": {
+        "sha256": "ff0c271afdee7d0e921c94ffccea6774bd86baf4fba90c6ebadd7a95a17bb8ad"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/weeks-over-limit.json",
+      "digest": {
+        "sha256": "0947f7160382868ed3418f38a38e1ed3b992e1a330913a614afcf3bde510bcad"
+      },
+      "layer": "problem_definition_evaluation"
+    }
+  ],
+  "tolerance": {
+    "relative": 0,
+    "absolute": 0
+  }
+}

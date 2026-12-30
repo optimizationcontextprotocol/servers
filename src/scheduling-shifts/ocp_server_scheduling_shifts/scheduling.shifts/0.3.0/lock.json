@@ -1,0 +1,112 @@
+{
+  "kind": "ProblemDefinitionLock",
+  "id": "scheduling.shifts",
+  "version": "0.3.0",
+  "title": "Shift scheduling: a shift or a day off for each employee on each date",
+  "assembler": {
+    "id": "io.optimizationcontextprotocol/assembler",
+    "version": "0.2.1",
+    "digest": {
+      "sha256": "c6836bead544af924be2ae8bad78695ac4d81c2daee9d0413189a93b01091c63"
+    }
+  },
+  "base": {
+    "id": "scheduling.shifts",
+    "version": "0.3.0",
+    "digest": {
+      "sha256": "aa58e08fc64006313b1bf4faf88fea63524e421367c4ab581dd2c2228ea91324"
+    }
+  },
+  "constraints": [
+    {
+      "id": "coverage",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "f433414c66ccfe464288bf2bf8ad936e8c9412ac692d5ff681b5c8ea537a66ec"
+      }
+    },
+    {
+      "id": "min_rest",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "b8c142bca453399c3ce01ff7d87e1cff461dc21c9307c9446d02c0ca692c776f"
+      }
+    },
+    {
+      "id": "max_consecutive_working_days",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "aa9d9edd721db7959429fbfd7f7fdfeea026422b1af4a5d45c6fbcdf698e1821"
+      }
+    },
+    {
+      "id": "max_shifts_per_week",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "d94fbabea330901af59d184f9f62482a2073e6304dcbbcf00d6f279673ed4d26"
+      }
+    },
+    {
+      "id": "honor_requests",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "32d97e1e2334db124313dff1a0161ae0a41275fad22c2b0bb92a2252dd9db68e"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "minimize_labor_cost",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "3e691b2e4e2326804d0ec170df3333b774122712f923c466d038a25a9df1a9e4"
+      }
+    },
+    {
+      "id": "minimize_workload_spread",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "607ea008cf1b77ffb5b70bd96937c8be7c64e241d63ba1540c5ff204eebc9885"
+      }
+    }
+  ],
+  "parts": [],
+  "cases": [
+    {
+      "path": "combinations/infeasible-two-employees-three-days.json",
+      "digest": {
+        "sha256": "c0b7d5ceeb35ecba3964fa0f4096fafd84835acd2235a7cb1a5f5f0a3f05e674"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/instance-id-in-two-parts.json",
+      "digest": {
+        "sha256": "ed468265fcb00f5d8f27cea34a8d47f76eed3cfd4ab15812b4e5aeaa64da22b6"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/ranked-without-a-rank.json",
+      "digest": {
+        "sha256": "6eb355d5bd4bba3ff2c2dfb509c0f84ff6c0670e45880e8e8bd3db6f6e502fbe"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/ranked.json",
+      "digest": {
+        "sha256": "ce21f6ca8fb796f65f0a3292b7151905b165e3e305c99603a6d10bea2000da5d"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "combinations/weighted-sum-of-every-part.json",
+      "digest": {
+        "sha256": "46f162873baa76d00fe65af0bdcf43fc2ba796f0a62e23a02f0f20bf979a0ffd"
+      },
+      "layer": "problem_definition_evaluation"
+    }
+  ],
+  "extensions": {}
+}

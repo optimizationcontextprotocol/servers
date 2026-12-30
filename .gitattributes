@@ -1,0 +1,3 @@
+# LF line endings on every platform, Windows included. Definition package digests, migration checksums and
+# the scripts run in containers depend on the exact bytes, so a checkout must not turn LF into CRLF.
+* text=auto eol=lf

@@ -1,0 +1,89 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "fill-rate-scope-unknown-product",
+  "layer": "problem_definition_input",
+  "source": "Written for the selection check that a fill_rate scope names products in the input. Moved from inventory.replenishment 0.2.0 case fill-rate-scope-unknown-product, with its selection and input cut to the constraint fill_rate",
+  "package": {
+    "kind": "constraint",
+    "id": "fill_rate",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "order_days": [
+            0,
+            2,
+            4
+          ],
+          "lost_sale_cost": 2
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3,
+          "lost_sale_cost": 4
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "fill_rate",
+        "instanceId": "fill_rate",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "minimum": 0.95,
+          "products": [
+            "flour"
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "UNKNOWN_REFERENCE",
+        "path": "/constraints/0/parameters/products/0",
+        "message": "no product flour"
+      }
+    ]
+  }
+}

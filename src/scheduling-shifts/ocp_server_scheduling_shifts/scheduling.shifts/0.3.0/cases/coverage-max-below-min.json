@@ -1,0 +1,116 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "coverage-max-below-min",
+  "layer": "problem_definition_input",
+  "source": "Written for the input check on coverage rows. Moved from scheduling.shifts 0.2.0 case coverage-max-below-min, with its selection and input cut to the constraint coverage",
+  "package": {
+    "kind": "constraint",
+    "id": "coverage",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-04"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1"
+        },
+        {
+          "id": "e2"
+        },
+        {
+          "id": "e3"
+        }
+      ],
+      "coverage": [
+        {
+          "shiftType": "early",
+          "min": 2,
+          "max": 1,
+          "dates": [
+            "2027-03-01",
+            "2027-03-02",
+            "2027-03-03",
+            "2027-03-04"
+          ]
+        },
+        {
+          "shiftType": "late",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-01",
+            "2027-03-02",
+            "2027-03-03",
+            "2027-03-04"
+          ]
+        },
+        {
+          "shiftType": "night",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-04"
+          ]
+        }
+      ],
+      "fixed": [
+        {
+          "employee": "e2",
+          "date": "2027-03-01",
+          "shift": "early"
+        }
+      ],
+      "history": [
+        {
+          "employee": "e3",
+          "date": "2027-02-28",
+          "shift": "night"
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "coverage",
+        "instanceId": "coverage",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      }
+    ]
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "MAX_BELOW_MIN",
+        "path": "/input/coverage/0/max",
+        "message": "the row's max is below its min"
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "waste-over-limit",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for waste_limit and shelf life: milk ordered too early expires",
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "storage_capacity": 10,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [10, 12, 8, 10, 14, 6, 10],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "unit_volume": 0.125,
+          "order_days": [0, 2, 4],
+          "lost_sale_cost": 2
+        },
+        {
+          "id": "rice",
+          "demand": [5, 5, 5, 5, 5, 5, 5],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3,
+          "unit_volume": 0.25,
+          "lost_sale_cost": 4
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_cost",
+        "weight": 1,
+        "parameters": {"scale": 1}
+      }
+    ],
+    "constraints": [
+      {
+        "id": "waste_limit",
+        "instanceId": "waste_limit",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {"maximum": 0}
+      }
+    ],
+    "solution": {
+      "orders": [
+        {
+          "product_id": "milk",
+          "quantities": [22, 0, 30, 0, 0, 0, 0]
+        },
+        {
+          "product_id": "rice",
+          "quantities": [20, 0, 0, 0, 0, 0, 0]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 97.125,
+    "metrics": [
+      {"id": "total_cost", "value": 97.125, "reason": null},
+      {"id": "ordering_cost", "value": 60, "reason": null},
+      {"id": "holding_cost", "value": 34.125, "reason": null},
+      {"id": "waste_cost", "value": 3.0, "reason": null},
+      {"id": "lost_sales", "value": 0, "reason": null},
+      {"id": "fill_rate", "value": 1.0, "reason": null},
+      {"id": "expired_units", "value": 2, "reason": null},
+      {"id": "order_count", "value": 3, "reason": null},
+      {"id": "peak_storage_volume", "value": 10.25, "reason": null}
+    ],
+    "constraints": [
+      {
+        "instanceId": "waste_limit",
+        "violation": 2,
+        "penalty": null,
+        "locations": [
+          {"path": "/input/products/0", "amount": 2}
+        ],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

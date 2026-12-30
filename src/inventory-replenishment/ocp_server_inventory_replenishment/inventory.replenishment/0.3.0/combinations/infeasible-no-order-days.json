@@ -1,0 +1,59 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "infeasible-no-order-days",
+  "layer": "problem_definition_input",
+  "source": "An input that admits no plan, as inventory.replenishment 0.2.0's order-days-empty did under its selection, on a smaller input: one product with no order days and a hard fill_rate its stock cannot reach, with minimize_total_cost. It applies to every server that offers weighted_sum, minimize_total_cost and fill_rate hard.",
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 3,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            4,
+            4,
+            4
+          ],
+          "initial_stock": 4,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "order_days": []
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_cost",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        }
+      }
+    ],
+    "constraints": [
+      {
+        "id": "fill_rate",
+        "instanceId": "fill_rate",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "minimum": 0.5
+        }
+      }
+    ]
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [],
+    "infeasible": {
+      "conflictSet": null,
+      "reason": "The definition check cannot try every solution: each of the input's 3 order quantities is an integer from 0 to 10^9, and the base's module lists no solutions. No plan keeps fill_rate at 0.5. Milk has no order days, so a plan keeps the rules only by ordering nothing, and its 4 units in stock meet at most 4 of the 12 units demanded, a fill rate of 1/3."
+    }
+  }
+}

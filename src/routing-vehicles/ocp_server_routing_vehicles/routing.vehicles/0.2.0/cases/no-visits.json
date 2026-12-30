@@ -1,0 +1,137 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "no-visits",
+  "layer": "problem_definition_evaluation",
+  "source": "An empty list of visits: nothing to serve, no routes",
+  "request": {
+    "input": {
+      "depot": "hub",
+      "currency": "EUR",
+      "vehicles": [
+        {
+          "id": "v1",
+          "capacity": {"weight": 600, "volume": 2.5},
+          "shift": {
+            "start": "2030-01-15T08:00:00Z",
+            "end": "2030-01-15T12:00:00Z"
+          }
+        },
+        {
+          "id": "v2",
+          "capacity": {"weight": 700, "volume": 2.5},
+          "shift": {
+            "start": "2030-01-15T08:00:00Z",
+            "end": "2030-01-15T12:00:00Z"
+          },
+          "skills": ["refrigerated"]
+        }
+      ],
+      "visits": [],
+      "matrix": {
+        "nodes": ["hub"],
+        "distances": [
+          [0]
+        ],
+        "durations": [
+          [0]
+        ]
+      }
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_distance",
+        "weight": 1,
+        "parameters": {"scale": 1}
+      }
+    ],
+    "constraints": [
+      {
+        "id": "weight_capacity",
+        "instanceId": "weight_capacity",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "volume_capacity",
+        "instanceId": "volume_capacity",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "time_windows",
+        "instanceId": "time_windows",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "shifts",
+        "instanceId": "shifts",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "all_visits_assigned",
+        "instanceId": "all_visits_assigned",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      }
+    ],
+    "solution": {
+      "routes": []
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 0,
+    "metrics": [
+      {"id": "total_distance", "value": 0, "reason": null},
+      {"id": "total_duration", "value": 0, "reason": null},
+      {"id": "vehicles_used", "value": 0, "reason": null},
+      {"id": "unassigned_visits", "value": 0, "reason": null},
+      {"id": "unassigned_penalty", "value": 0, "reason": null}
+    ],
+    "constraints": [
+      {
+        "instanceId": "weight_capacity",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "volume_capacity",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "time_windows",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "shifts",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "all_visits_assigned",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

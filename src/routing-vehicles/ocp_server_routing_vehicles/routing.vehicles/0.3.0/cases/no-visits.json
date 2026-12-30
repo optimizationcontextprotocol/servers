@@ -1,0 +1,88 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "no-visits",
+  "layer": "problem_definition_evaluation",
+  "source": "An empty list of visits: nothing to serve, no routes. Moved from routing.vehicles 0.2.0 case no-visits, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "routing.vehicles",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "depot": "hub",
+      "currency": "EUR",
+      "vehicles": [
+        {
+          "id": "v1",
+          "capacity": {
+            "weight": 600
+          }
+        },
+        {
+          "id": "v2",
+          "capacity": {
+            "weight": 700
+          },
+          "skills": [
+            "refrigerated"
+          ]
+        }
+      ],
+      "visits": [],
+      "matrix": {
+        "nodes": [
+          "hub"
+        ],
+        "distances": [
+          [
+            0
+          ]
+        ],
+        "durations": [
+          [
+            0
+          ]
+        ]
+      }
+    },
+    "objectives": [],
+    "constraints": [],
+    "solution": {
+      "routes": []
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 0.0,
+    "metrics": [
+      {
+        "id": "total_distance",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "total_duration",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "vehicles_used",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "unassigned_visits",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "unassigned_penalty",
+        "value": 0,
+        "reason": null
+      }
+    ],
+    "constraints": [],
+    "issues": []
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "lost-sale-cost-missing-outside-scope",
+  "layer": "problem_definition_input",
+  "source": "Written for lost_sale_cost, required at every product when fill_rate is soft: rice is outside the instance's scope and still needs its cost",
+  "package": {
+    "kind": "constraint",
+    "id": "fill_rate",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "order_days": [
+            0,
+            2,
+            4
+          ],
+          "lost_sale_cost": 2
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "fill_rate",
+        "instanceId": "fill_rate",
+        "hardness": "soft",
+        "weight": 1,
+        "parameters": {
+          "minimum": 0.95,
+          "products": [
+            "milk"
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "MISSING_REQUIRED_DATA",
+        "path": "/input/products/1/lost_sale_cost",
+        "message": "fill_rate is selected soft but the product has no lost sale cost"
+      }
+    ]
+  }
+}

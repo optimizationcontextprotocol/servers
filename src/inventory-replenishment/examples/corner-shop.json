@@ -1,0 +1,125 @@
+{
+  "currency": "EUR",
+  "horizon_days": 14,
+  "storage_capacity": 6,
+  "products": [
+    {
+      "id": "milk-1l",
+      "demand": [
+        18,
+        20,
+        22,
+        19,
+        25,
+        30,
+        12,
+        17,
+        21,
+        23,
+        18,
+        26,
+        31,
+        11
+      ],
+      "initial_stock": 30,
+      "lead_time_days": 1,
+      "order_cost": 12,
+      "holding_cost": 0.02,
+      "unit_price": 0.8,
+      "shelf_life_days": 5,
+      "unit_volume": 0.001,
+      "order_days": [
+        0,
+        2,
+        4,
+        7,
+        9,
+        11
+      ],
+      "lost_sale_cost": 0.5
+    },
+    {
+      "id": "bread",
+      "demand": [
+        12,
+        14,
+        13,
+        15,
+        18,
+        22,
+        9,
+        12,
+        13,
+        14,
+        15,
+        17,
+        21,
+        8
+      ],
+      "initial_stock": 10,
+      "lead_time_days": 0,
+      "order_cost": 5,
+      "holding_cost": 0.01,
+      "unit_price": 1.1,
+      "shelf_life_days": 2,
+      "unit_volume": 0.004,
+      "lost_sale_cost": 0.9
+    },
+    {
+      "id": "rice-5kg",
+      "demand": [
+        3,
+        2,
+        4,
+        3,
+        5,
+        6,
+        1,
+        3,
+        2,
+        4,
+        3,
+        5,
+        6,
+        1
+      ],
+      "initial_stock": 12,
+      "lead_time_days": 3,
+      "order_cost": 25,
+      "holding_cost": 0.03,
+      "unit_price": 7.5,
+      "unit_volume": 0.006,
+      "lost_sale_cost": 3
+    },
+    {
+      "id": "detergent",
+      "demand": [
+        1,
+        0,
+        2,
+        1,
+        1,
+        3,
+        0,
+        1,
+        0,
+        2,
+        1,
+        1,
+        3,
+        0
+      ],
+      "initial_stock": 8,
+      "lead_time_days": 5,
+      "order_cost": 40,
+      "holding_cost": 0.05,
+      "unit_price": 9,
+      "unit_volume": 0.008,
+      "order_days": [
+        0,
+        7
+      ],
+      "lost_sale_cost": 4
+    }
+  ]
+}

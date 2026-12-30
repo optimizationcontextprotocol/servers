@@ -1,0 +1,88 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "storage-capacity-missing",
+  "layer": "problem_definition_input",
+  "source": "Written for storage_capacity's required inputs: no capacity, and rice without a unit volume. Moved from inventory.replenishment 0.2.0 case storage-capacity-missing, with its selection and input cut to the constraint storage_capacity",
+  "package": {
+    "kind": "constraint",
+    "id": "storage_capacity",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "unit_volume": 0.125,
+          "order_days": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "storage_capacity",
+        "instanceId": "storage_capacity",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      }
+    ]
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "MISSING_REQUIRED_DATA",
+        "path": "/input/storage_capacity",
+        "message": "storage_capacity is selected but the input has no storage capacity"
+      },
+      {
+        "code": "MISSING_REQUIRED_DATA",
+        "path": "/input/products/1/unit_volume",
+        "message": "storage_capacity is selected but the product has no unit volume"
+      }
+    ]
+  }
+}

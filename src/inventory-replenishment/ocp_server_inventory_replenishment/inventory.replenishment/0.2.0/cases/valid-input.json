@@ -1,0 +1,83 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "valid-input",
+  "layer": "problem_definition_input",
+  "source": "Written for validate: the worked example's input and selection, no plan",
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "storage_capacity": 10,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [10, 12, 8, 10, 14, 6, 10],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "unit_volume": 0.125,
+          "order_days": [0, 2, 4],
+          "lost_sale_cost": 2
+        },
+        {
+          "id": "rice",
+          "demand": [5, 5, 5, 5, 5, 5, 5],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3,
+          "unit_volume": 0.25,
+          "lost_sale_cost": 4
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_cost",
+        "weight": 1,
+        "parameters": {"scale": 1}
+      }
+    ],
+    "constraints": [
+      {
+        "id": "fill_rate",
+        "instanceId": "fill_rate",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {"minimum": 0.95}
+      },
+      {
+        "id": "days_of_stock",
+        "instanceId": "days_of_stock",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {"minimum_days": 0.5}
+      },
+      {
+        "id": "storage_capacity",
+        "instanceId": "storage_capacity",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "waste_limit",
+        "instanceId": "waste_limit",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {"maximum": 0}
+      }
+    ]
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": []
+  }
+}

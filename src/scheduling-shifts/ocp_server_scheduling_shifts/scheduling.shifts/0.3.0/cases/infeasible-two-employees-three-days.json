@@ -1,0 +1,106 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "infeasible-two-employees-three-days",
+  "layer": "problem_definition_input",
+  "source": "The infeasible request of Solve, Statuses and proofs: two employees, three dates, an early and a late shift to cover on each date, at least 11 hours of rest and at most two working days in a row, all hard. Every date needs both employees, and no one may work three days running, so no schedule keeps coverage and max_consecutive_working_days together; leaving out either admits one. It applies to every server that offers weighted_sum and these four constraints hard.",
+  "package": {
+    "kind": "lock",
+    "id": "scheduling.shifts",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-03"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1"
+        },
+        {
+          "id": "e2"
+        }
+      ],
+      "coverage": [
+        {
+          "shiftType": "early",
+          "min": 1
+        },
+        {
+          "shiftType": "late",
+          "min": 1
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "coverage",
+        "instanceId": "coverage",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "min_rest",
+        "instanceId": "min_rest",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "minutes": 660,
+          "employees": []
+        }
+      },
+      {
+        "id": "max_consecutive_working_days",
+        "instanceId": "max_consecutive_working_days",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "days": 2,
+          "employees": []
+        }
+      },
+      {
+        "id": "max_shifts_per_week",
+        "instanceId": "max_shifts_per_week",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "shifts": 5,
+          "employees": []
+        }
+      }
+    ]
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [],
+    "infeasible": {
+      "conflictSet": {
+        "instances": [
+          "coverage",
+          "max_consecutive_working_days"
+        ],
+        "minimal": true
+      },
+      "reason": null
+    }
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "unknown-shift-type",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for the rule known_ids_only",
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-04"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1",
+          "hourlyCost": 20
+        },
+        {
+          "id": "e2",
+          "hourlyCost": 22.4
+        },
+        {
+          "id": "e3",
+          "hourlyCost": 24.5
+        }
+      ],
+      "coverage": [
+        {
+          "shiftType": "early",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-01",
+            "2027-03-02",
+            "2027-03-03",
+            "2027-03-04"
+          ]
+        },
+        {
+          "shiftType": "late",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-01",
+            "2027-03-02",
+            "2027-03-03",
+            "2027-03-04"
+          ]
+        },
+        {
+          "shiftType": "night",
+          "min": 1,
+          "max": 1,
+          "dates": [
+            "2027-03-04"
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "employee": "e1",
+          "date": "2027-03-02",
+          "shift": null,
+          "weight": 2
+        },
+        {
+          "employee": "e3",
+          "date": "2027-03-01",
+          "shift": "late",
+          "weight": 1
+        }
+      ],
+      "fixed": [
+        {
+          "employee": "e2",
+          "date": "2027-03-01",
+          "shift": "early"
+        }
+      ],
+      "history": [
+        {
+          "employee": "e3",
+          "date": "2027-02-28",
+          "shift": "night"
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_labor_cost",
+        "weight": 1,
+        "parameters": {
+          "scale": 1000
+        }
+      },
+      {
+        "id": "minimize_workload_spread",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        }
+      }
+    ],
+    "constraints": [
+      {
+        "id": "coverage",
+        "instanceId": "coverage",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "min_rest",
+        "instanceId": "min_rest",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "minutes": 660,
+          "employees": []
+        }
+      },
+      {
+        "id": "max_consecutive_working_days",
+        "instanceId": "max_consecutive_working_days",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "days": 3,
+          "employees": []
+        }
+      },
+      {
+        "id": "max_shifts_per_week",
+        "instanceId": "max_shifts_per_week",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "shifts": 5,
+          "employees": []
+        }
+      },
+      {
+        "id": "honor_requests",
+        "instanceId": "honor_requests",
+        "hardness": "soft",
+        "weight": 10,
+        "parameters": {}
+      }
+    ],
+    "solution": {
+      "schedule": [
+        {
+          "employee": "e1",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": null
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "middle"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "early"
+            }
+          ]
+        },
+        {
+          "employee": "e2",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": null
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "night"
+            }
+          ]
+        },
+        {
+          "employee": "e3",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": null
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "late"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "UNKNOWN_REFERENCE",
+        "path": "/solution/schedule/0/days/2/shift",
+        "message": "middle is not a shift type in the input",
+        "rule": "known_ids_only"
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "kind": "ProblemDefinitionLock",
+  "id": "routing.vehicles",
+  "version": "0.3.0",
+  "title": "Vehicle routing with capacities, time windows, shifts and skills",
+  "assembler": {
+    "id": "io.optimizationcontextprotocol/assembler",
+    "version": "0.2.1",
+    "digest": {
+      "sha256": "c6836bead544af924be2ae8bad78695ac4d81c2daee9d0413189a93b01091c63"
+    }
+  },
+  "base": {
+    "id": "routing.vehicles",
+    "version": "0.3.0",
+    "digest": {
+      "sha256": "3cec5c3ad2c052fcbcb5a6de6ef61a4068847bd46be62fb31959aaf8007757b2"
+    }
+  },
+  "constraints": [
+    {
+      "id": "weight_capacity",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "0c24393b564c4af66ee1edeeccddcb4c420beb001d3c94d3ac244dc0ea170142"
+      }
+    },
+    {
+      "id": "volume_capacity",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "ce2f5147aeb15d9e54fc99db544a7be1f7e539fa43181636bbd90aaa5be0eb40"
+      }
+    },
+    {
+      "id": "time_windows",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "8a57dcf54fefc0ef8c46ee8d64b2bea3eb7f6306c766c149ff4f40b2564c0cd6"
+      }
+    },
+    {
+      "id": "shifts",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "66d799a2d5ccb42b8f389558aed94587a935c5cf5f23b0d0464ae765334e904d"
+      }
+    },
+    {
+      "id": "all_visits_assigned",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "63db49fd78acc852a8b7e7ded88195920fcb7aa3bb547a4cd49095a3bf49b6e4"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "minimize_total_distance",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "b0610fb58ed5036cae85f7db78110841beca32beefd931482a7933fa28f1cf18"
+      }
+    },
+    {
+      "id": "minimize_total_duration",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "4940d555fba62c63ca24ec7967529701bad493b059addc6336d4e06569ad26bf"
+      }
+    },
+    {
+      "id": "minimize_vehicles_used",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "c356e51b7bc5df31fdf6ab52f9b27ead9948911f18383db7c3f4290ed4b674b0"
+      }
+    }
+  ],
+  "parts": [],
+  "cases": [
+    {
+      "path": "combinations/instance-id-in-two-parts.json",
+      "digest": {
+        "sha256": "4b7d8b57d90cfd3f758d61d24b0018f873266c5ec90410eab725e5666cc470c9"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/page-example.json",
+      "digest": {
+        "sha256": "24384a349dd49603d13fef9d3275803af241b466e2a1d2d2b2225e4a5fbf99f8"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "combinations/ranked-without-a-rank.json",
+      "digest": {
+        "sha256": "aafa82b7f34e61a56212869576f80ccd87aee9d069517dbd35835776ba8ff521"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/ranked.json",
+      "digest": {
+        "sha256": "43a8675295ac87c936f8f8458553b4c8ab8dd9aa955eea4b20748fed287ccb93"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "combinations/weighted-sum-of-every-part.json",
+      "digest": {
+        "sha256": "7c77a4aeea4395a799f4d741a09c5fcaf1b7f9de16e4ad1a0fa4f28fc9dab111"
+      },
+      "layer": "problem_definition_evaluation"
+    }
+  ],
+  "extensions": {}
+}

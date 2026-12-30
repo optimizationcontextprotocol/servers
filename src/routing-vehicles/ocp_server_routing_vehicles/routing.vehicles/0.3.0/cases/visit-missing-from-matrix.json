@@ -1,0 +1,177 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "visit-missing-from-matrix",
+  "layer": "problem_definition_input",
+  "source": "Written for the input check that the matrix covers every visit. Moved from routing.vehicles 0.2.0 case visit-missing-from-matrix, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "routing.vehicles",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "depot": "hub",
+      "currency": "EUR",
+      "vehicles": [
+        {
+          "id": "v1",
+          "capacity": {
+            "weight": 600
+          }
+        },
+        {
+          "id": "v2",
+          "capacity": {
+            "weight": 700
+          },
+          "skills": [
+            "refrigerated"
+          ]
+        }
+      ],
+      "visits": [
+        {
+          "id": "a",
+          "demand": {
+            "weight": 300
+          },
+          "serviceTime": 300,
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "b",
+          "demand": {
+            "weight": 200
+          },
+          "serviceTime": 300,
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "c",
+          "demand": {
+            "weight": 400
+          },
+          "serviceTime": 600,
+          "requiredSkills": [
+            "refrigerated"
+          ],
+          "unassignedPenalty": 80
+        },
+        {
+          "id": "d",
+          "demand": {
+            "weight": 250
+          },
+          "serviceTime": 300,
+          "preassignedVehicle": "v2",
+          "unassignedPenalty": 80
+        },
+        {
+          "id": "e",
+          "demand": {
+            "weight": 10
+          },
+          "unassignedPenalty": 10
+        }
+      ],
+      "matrix": {
+        "nodes": [
+          "hub",
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "distances": [
+          [
+            0,
+            2000,
+            3000,
+            4000,
+            5000
+          ],
+          [
+            2000,
+            0,
+            1500,
+            3500,
+            4500
+          ],
+          [
+            3000,
+            1500,
+            0,
+            2500,
+            3500
+          ],
+          [
+            4000,
+            3500,
+            2500,
+            0,
+            1000
+          ],
+          [
+            5000,
+            4500,
+            3500,
+            1000,
+            0
+          ]
+        ],
+        "durations": [
+          [
+            0,
+            200,
+            300,
+            400,
+            500
+          ],
+          [
+            200,
+            0,
+            150,
+            350,
+            450
+          ],
+          [
+            300,
+            150,
+            0,
+            250,
+            350
+          ],
+          [
+            400,
+            350,
+            250,
+            0,
+            100
+          ],
+          [
+            500,
+            450,
+            350,
+            100,
+            0
+          ]
+        ]
+      }
+    },
+    "objectives": [],
+    "constraints": []
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "UNKNOWN_REFERENCE",
+        "path": "/input/visits/4/id",
+        "message": "e is not in the matrix"
+      }
+    ]
+  }
+}

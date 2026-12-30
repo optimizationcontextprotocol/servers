@@ -1,0 +1,120 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "zero-demand",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for products with no demand: the fill rate is 1, any stock covers every following day, and stock still expires",
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 4,
+      "products": [
+        {
+          "id": "spare-part",
+          "demand": [0, 0, 0, 0],
+          "initial_stock": 0,
+          "lead_time_days": 3,
+          "order_cost": 50,
+          "holding_cost": 0.5,
+          "unit_price": 40
+        },
+        {
+          "id": "seasonal",
+          "demand": [0, 0, 0, 0],
+          "initial_stock": 4,
+          "lead_time_days": 1,
+          "order_cost": 10,
+          "holding_cost": 0.25,
+          "unit_price": 2,
+          "shelf_life_days": 2
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_cost",
+        "weight": 1,
+        "parameters": {"scale": 1}
+      }
+    ],
+    "constraints": [
+      {
+        "id": "fill_rate",
+        "instanceId": "fill_rate",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {"minimum": 1}
+      },
+      {
+        "id": "days_of_stock",
+        "instanceId": "days_of_stock",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {"minimum_days": 3}
+      },
+      {
+        "id": "waste_limit",
+        "instanceId": "waste_limit",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {"maximum": 0}
+      }
+    ],
+    "solution": {
+      "orders": [
+        {
+          "product_id": "spare-part",
+          "quantities": [0, 0, 0, 0]
+        },
+        {
+          "product_id": "seasonal",
+          "quantities": [0, 0, 0, 0]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 9.0,
+    "metrics": [
+      {"id": "total_cost", "value": 9.0, "reason": null},
+      {"id": "ordering_cost", "value": 0, "reason": null},
+      {"id": "holding_cost", "value": 1.0, "reason": null},
+      {"id": "waste_cost", "value": 8, "reason": null},
+      {"id": "lost_sales", "value": 0, "reason": null},
+      {"id": "fill_rate", "value": 1, "reason": null},
+      {"id": "expired_units", "value": 4, "reason": null},
+      {"id": "order_count", "value": 0, "reason": null},
+      {
+        "id": "peak_storage_volume",
+        "value": null,
+        "reason": "a product has no unit_volume"
+      }
+    ],
+    "constraints": [
+      {
+        "instanceId": "fill_rate",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "days_of_stock",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "waste_limit",
+        "violation": 4,
+        "penalty": null,
+        "locations": [
+          {"path": "/input/products/1", "amount": 4}
+        ],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

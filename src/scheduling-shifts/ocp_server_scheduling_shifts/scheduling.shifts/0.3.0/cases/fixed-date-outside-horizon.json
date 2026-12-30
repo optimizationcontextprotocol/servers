@@ -1,0 +1,76 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "fixed-date-outside-horizon",
+  "layer": "problem_definition_input",
+  "source": "Written for the input check on dates. Moved from scheduling.shifts 0.2.0 case fixed-date-outside-horizon, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "scheduling.shifts",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-04"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1"
+        },
+        {
+          "id": "e2"
+        },
+        {
+          "id": "e3"
+        }
+      ],
+      "fixed": [
+        {
+          "employee": "e2",
+          "date": "2027-03-05",
+          "shift": "early"
+        }
+      ],
+      "history": [
+        {
+          "employee": "e3",
+          "date": "2027-02-28",
+          "shift": "night"
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": []
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "DATE_OUT_OF_RANGE",
+        "path": "/input/fixed/0/date",
+        "message": "2027-03-05 is outside the horizon"
+      }
+    ]
+  }
+}

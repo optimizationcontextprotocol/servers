@@ -1,0 +1,78 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "input-breaks-schema",
+  "layer": "problem_definition_input",
+  "source": "Written for the input schema: a negative demand and a missing unit price. Moved from inventory.replenishment 0.2.0 case input-breaks-schema, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "inventory.replenishment",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            -8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "order_days": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": []
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "INVALID_DATA",
+        "path": "/input/products/0/demand/2",
+        "message": "is below the minimum 0"
+      },
+      {
+        "code": "INVALID_DATA",
+        "path": "/input/products/1/unit_price",
+        "message": "lacks the required property unit_price"
+      }
+    ]
+  }
+}

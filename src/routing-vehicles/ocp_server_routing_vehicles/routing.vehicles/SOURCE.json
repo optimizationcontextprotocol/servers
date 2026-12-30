@@ -1,0 +1,13 @@
+{
+  "commit": "2f505cc2095e37e5d2eb76680920a7f7a2f14df7",
+  "copies": [
+    {
+      "from": "problems/routing.vehicles/0.2.0",
+      "to": "0.2.0"
+    },
+    {
+      "from": "schema/draft/core.schema.json",
+      "to": "core.schema.json"
+    }
+  ]
+}

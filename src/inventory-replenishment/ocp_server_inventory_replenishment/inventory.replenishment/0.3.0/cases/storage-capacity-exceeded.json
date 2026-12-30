@@ -1,0 +1,176 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "storage-capacity-exceeded",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for storage_capacity: two days over the capacity, each with its day in the location's detail. Moved from inventory.replenishment 0.2.0 case storage-capacity-exceeded, with its selection and input cut to the constraint storage_capacity",
+  "package": {
+    "kind": "constraint",
+    "id": "storage_capacity",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "storage_capacity": 8,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "unit_volume": 0.125,
+          "order_days": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3,
+          "unit_volume": 0.25
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "storage_capacity",
+        "instanceId": "storage_capacity",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      }
+    ],
+    "solution": {
+      "orders": [
+        {
+          "product_id": "milk",
+          "quantities": [
+            22,
+            0,
+            22,
+            0,
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "product_id": "rice",
+          "quantities": [
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 0.0,
+    "metrics": [
+      {
+        "id": "total_cost",
+        "value": 104.625,
+        "reason": null
+      },
+      {
+        "id": "ordering_cost",
+        "value": 75,
+        "reason": null
+      },
+      {
+        "id": "holding_cost",
+        "value": 29.625,
+        "reason": null
+      },
+      {
+        "id": "waste_cost",
+        "value": 0.0,
+        "reason": null
+      },
+      {
+        "id": "lost_sales",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "fill_rate",
+        "value": 1.0,
+        "reason": null
+      },
+      {
+        "id": "expired_units",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "order_count",
+        "value": 4,
+        "reason": null
+      },
+      {
+        "id": "peak_storage_volume",
+        "value": 9.25,
+        "reason": null
+      }
+    ],
+    "constraints": [
+      {
+        "instanceId": "storage_capacity",
+        "violation": 2.0,
+        "penalty": null,
+        "locations": [
+          {
+            "path": "/input/storage_capacity",
+            "amount": 0.75,
+            "detail": {
+              "day": 2
+            }
+          },
+          {
+            "path": "/input/storage_capacity",
+            "amount": 1.25,
+            "detail": {
+              "day": 3
+            }
+          }
+        ],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

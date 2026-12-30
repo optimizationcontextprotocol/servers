@@ -1,0 +1,1170 @@
+{
+  "kind": "ProblemDefinition",
+  "id": "routing.vehicles",
+  "version": "0.3.0",
+  "title": "Vehicle routing with capacities, time windows, shifts and skills",
+  "lock": {
+    "path": "lock.json",
+    "digest": {
+      "sha256": "8234e064bea4a16b2d4ad56721fe3ad0c29ed40dfd58d6b872bb99253c83e31c"
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://optimizationcontextprotocol.io/problems/routing.vehicles/0.3.0/input.json",
+    "title": "routing.vehicles 0.3.0 input",
+    "type": "object",
+    "properties": {
+      "depot": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "vehicles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "capacity": {
+              "type": "object",
+              "properties": {
+                "weight": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vendorData": {
+                  "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+                },
+                "volume": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "weight"
+              ],
+              "additionalProperties": false
+            },
+            "skills": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+              },
+              "uniqueItems": true
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            },
+            "shift": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/TimeWindow"
+            }
+          },
+          "required": [
+            "id",
+            "capacity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "visits": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "demand": {
+              "type": "object",
+              "properties": {
+                "weight": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "vendorData": {
+                  "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+                },
+                "volume": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "weight"
+              ],
+              "additionalProperties": false
+            },
+            "serviceTime": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "requiredSkills": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+              },
+              "uniqueItems": true
+            },
+            "preassignedVehicle": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "unassignedPenalty": {
+              "type": "number",
+              "minimum": 0
+            },
+            "vendorData": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+            },
+            "timeWindow": {
+              "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/TimeWindow"
+            }
+          },
+          "required": [
+            "id",
+            "demand"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "matrix": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "minItems": 1
+          },
+          "distances": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "durations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "vendorData": {
+            "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+          }
+        },
+        "required": [
+          "nodes",
+          "distances",
+          "durations"
+        ],
+        "additionalProperties": false
+      },
+      "vendorData": {
+        "$ref": "https://optimizationcontextprotocol.io/schemas/draft/core.json#/$defs/VendorData"
+      }
+    },
+    "required": [
+      "depot",
+      "vehicles",
+      "visits",
+      "matrix"
+    ],
+    "additionalProperties": false
+  },
+  "solutionSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://optimizationcontextprotocol.io/problems/routing.vehicles/0.3.0/solution.json",
+    "title": "routing.vehicles 0.3.0 solution",
+    "type": "object",
+    "properties": {
+      "routes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "vehicle": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "departure": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "stops": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "visit": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+                  },
+                  "start": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "visit",
+                  "start"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "vehicle",
+            "departure",
+            "stops"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "routes"
+    ],
+    "additionalProperties": false
+  },
+  "inputFields": [
+    {
+      "path": "/depot",
+      "description": "The node every route leaves from and returns to.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/currency",
+      "description": "The ISO 4217 code of the currency that unassigned-visit penalties are in.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "The penalties are in one unnamed unit, the same for every visit.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/vehicles",
+      "description": "The vehicles that may be used. Each has at most one route.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": "No vehicles: no visit can be served."
+    },
+    {
+      "path": "/vehicles/-/id",
+      "description": "The vehicle's ID, unique among vehicles.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/vehicles/-/capacity/weight",
+      "description": "The most weight the vehicle carries on its route.",
+      "unit": "kg",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/vehicles/-/skills",
+      "description": "What the vehicle or its driver can do, such as keep goods cold.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "No skills.",
+      "whenEmpty": "No skills."
+    },
+    {
+      "path": "/visits",
+      "description": "The visits to serve.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": "Nothing to serve: the solution has no routes."
+    },
+    {
+      "path": "/visits/-/id",
+      "description": "The visit's ID, unique among visits and different from the depot; also its node in the matrix.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/visits/-/demand/weight",
+      "description": "The weight the visit adds to its vehicle's load.",
+      "unit": "kg",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/visits/-/serviceTime",
+      "description": "How long the vehicle stays at the visit.",
+      "unit": "s",
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "0 s: the vehicle leaves as soon as it starts.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/visits/-/requiredSkills",
+      "description": "Skills the serving vehicle must have, every one.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "No skill is required.",
+      "whenEmpty": "No skill is required."
+    },
+    {
+      "path": "/visits/-/preassignedVehicle",
+      "description": "The vehicle that must serve the visit.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "Any vehicle may serve the visit.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/visits/-/unassignedPenalty",
+      "description": "What leaving the visit unassigned costs.",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [
+        "all_visits_assigned"
+      ],
+      "whenAbsent": "0: leaving the visit unassigned costs nothing. Only the metric unassigned_penalty reads an absent penalty; a soft all_visits_assigned requires one on every visit.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/matrix/nodes",
+      "description": "The depot and every visit, once each, in the order of the matrices' rows and columns.",
+      "unit": null,
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/matrix/distances",
+      "description": "Distance from the row's node to the column's node. Used as given: asymmetric distances and ones that break the triangle inequality are not corrected.",
+      "unit": "m",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/matrix/durations",
+      "description": "Travel time from the row's node to the column's node, used as given.",
+      "unit": "s",
+      "presence": "required",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": null,
+      "whenEmpty": null
+    },
+    {
+      "path": "/vehicles/-/capacity/volume",
+      "description": "The most volume the vehicle carries on its route.",
+      "unit": "m3",
+      "presence": "optional",
+      "requiredBy": [
+        "volume_capacity"
+      ],
+      "requiredWhenSoft": [],
+      "whenAbsent": "The vehicle's volume is not limited; volume_capacity cannot be selected.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/visits/-/demand/volume",
+      "description": "The volume the visit adds to its vehicle's load.",
+      "unit": "m3",
+      "presence": "optional",
+      "requiredBy": [
+        "volume_capacity"
+      ],
+      "requiredWhenSoft": [],
+      "whenAbsent": "The visit's volume is not known; volume_capacity cannot be selected.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/visits/-/timeWindow",
+      "description": "When the visit may be served: the whole service, from its start to start plus service time, falls within the half-open window.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "The visit may be served at any time.",
+      "whenEmpty": null
+    },
+    {
+      "path": "/vehicles/-/shift",
+      "description": "When the vehicle may work: it leaves the depot at or after `start` and is back by `end`.",
+      "unit": null,
+      "presence": "optional",
+      "requiredBy": [],
+      "requiredWhenSoft": [],
+      "whenAbsent": "The vehicle may work at any time.",
+      "whenEmpty": null
+    }
+  ],
+  "solutionFields": [
+    {
+      "path": "/routes/-/vehicle",
+      "description": "The vehicle that drives the route.",
+      "unit": null
+    },
+    {
+      "path": "/routes/-/departure",
+      "description": "When the vehicle leaves the depot.",
+      "unit": null
+    },
+    {
+      "path": "/routes/-/stops/-/visit",
+      "description": "The visit served at the stop; the stops are in the order driven.",
+      "unit": null
+    },
+    {
+      "path": "/routes/-/stops/-/start",
+      "description": "When the service at the stop starts.",
+      "unit": null
+    }
+  ],
+  "issueCodes": [
+    {
+      "code": "MATRIX_SHAPE",
+      "description": "A matrix does not have one row and one column per node."
+    },
+    {
+      "code": "EMPTY_TIME_WINDOW",
+      "description": "A visit's time window or a vehicle's shift does not end after it starts."
+    }
+  ],
+  "rules": [
+    {
+      "id": "known_ids_only",
+      "kind": "validity",
+      "fields": [],
+      "description": "Routes name only vehicles and visits in the input."
+    },
+    {
+      "id": "one_route_per_vehicle",
+      "kind": "validity",
+      "fields": [],
+      "description": "A vehicle has at most one route. A route leaves the depot, serves its stops in order and returns to the depot; a vehicle with no route is not used."
+    },
+    {
+      "id": "each_visit_at_most_once",
+      "kind": "validity",
+      "fields": [],
+      "description": "A visit is served at most once. A visit on no route is unassigned, which the constraint all_visits_assigned measures."
+    },
+    {
+      "id": "times_consistent",
+      "kind": "validity",
+      "fields": [
+        "/matrix/durations",
+        "/visits/-/serviceTime"
+      ],
+      "description": "Each stop starts no earlier than the vehicle can arrive: the route's departure, or the end of the previous stop's service, plus the travel time. The vehicle may wait before a stop."
+    },
+    {
+      "id": "preassigned_vehicle",
+      "kind": "input_data",
+      "fields": [
+        "/visits/-/preassignedVehicle"
+      ],
+      "description": "A visit with a preassigned vehicle is served, and by that vehicle."
+    },
+    {
+      "id": "required_skills",
+      "kind": "input_data",
+      "fields": [
+        "/visits/-/requiredSkills"
+      ],
+      "description": "A visit with required skills is served only by a vehicle whose skills include every one."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "total_distance",
+      "unit": "m",
+      "description": "The sum over routes of the matrix distances along depot, stops in order, depot.",
+      "definedBy": {
+        "kind": "base",
+        "id": "routing.vehicles",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "total_duration",
+      "unit": "s",
+      "description": "The sum over routes of the time from departure to return. A route returns at its last stop's start plus service time plus the travel time to the depot; waiting counts.",
+      "definedBy": {
+        "kind": "base",
+        "id": "routing.vehicles",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "vehicles_used",
+      "unit": "1",
+      "description": "The number of routes.",
+      "tolerance": {
+        "relative": 0,
+        "absolute": 0
+      },
+      "definedBy": {
+        "kind": "base",
+        "id": "routing.vehicles",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "unassigned_visits",
+      "unit": "1",
+      "description": "The number of visits on no route.",
+      "tolerance": {
+        "relative": 0,
+        "absolute": 0
+      },
+      "definedBy": {
+        "kind": "base",
+        "id": "routing.vehicles",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "id": "unassigned_penalty",
+      "unit": {
+        "fromInput": "/currency"
+      },
+      "description": "The sum of the unassigned visits' penalties; an absent penalty counts 0.",
+      "definedBy": {
+        "kind": "base",
+        "id": "routing.vehicles",
+        "version": "0.3.0"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "minimize_total_distance",
+      "metric": "total_distance",
+      "direction": "minimize",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "scale",
+          "unit": "m",
+          "whenAbsent": null,
+          "description": "What the combined objective divides the total distance by. Recommended when several objectives are selected: the value of a plan the client already has."
+        }
+      ],
+      "definedBy": {
+        "kind": "objective",
+        "id": "minimize_total_distance",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "minimize_total_duration",
+      "metric": "total_duration",
+      "direction": "minimize",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "scale",
+          "unit": "s",
+          "whenAbsent": null,
+          "description": "What the combined objective divides the total duration by. Recommended when several objectives are selected: the value of a plan the client already has."
+        }
+      ],
+      "definedBy": {
+        "kind": "objective",
+        "id": "minimize_total_duration",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "minimize_vehicles_used",
+      "metric": "vehicles_used",
+      "direction": "minimize",
+      "parametersSchema": {
+        "type": "object",
+        "properties": {
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameterFields": [
+        {
+          "name": "scale",
+          "unit": "1",
+          "whenAbsent": null,
+          "description": "What the combined objective divides the number of vehicles used by. Recommended when several objectives are selected: the value of a plan the client already has."
+        }
+      ],
+      "definedBy": {
+        "kind": "objective",
+        "id": "minimize_vehicles_used",
+        "version": "0.1.0"
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "weight_capacity",
+      "description": "A route's load, the sum of its visits' weights, is at most its vehicle's weight capacity. The violation is the sum of the excess over the routes that exceed it by more than satisfiedWithin.",
+      "unit": "kg",
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "A route over its vehicle's weight capacity, with the excess.",
+      "penalty": null,
+      "satisfiedWithin": 1e-09,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "weight_capacity",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "volume_capacity",
+      "description": "As weight_capacity, for volume.",
+      "unit": "m3",
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "A route over its vehicle's volume capacity, with the excess.",
+      "penalty": null,
+      "satisfiedWithin": 1e-09,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "volume_capacity",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "time_windows",
+      "description": "Each visit with a time window is served within it: its service starts at or after the window's start and ends at or before the window's end. A visit's amount is how early it starts plus how late it ends; the violation is the sum. Visits without a window are not measured.",
+      "unit": "s",
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "A stop served outside its visit's window, early or late.",
+      "penalty": null,
+      "satisfiedWithin": 0,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "time_windows",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "shifts",
+      "description": "Each route of a vehicle with a shift leaves at or after the shift's start and returns at or before its end. The violation is the sum of how early routes leave and how late they return.",
+      "unit": "s",
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "A route that leaves before its vehicle's shift starts, or returns after it ends. Both are the route, so `detail.shiftBound` says which.",
+      "locationDetailSchema": {
+        "type": "object",
+        "properties": {
+          "shiftBound": {
+            "enum": [
+              "start",
+              "end"
+            ]
+          }
+        },
+        "required": [
+          "shiftBound"
+        ],
+        "additionalProperties": false
+      },
+      "penalty": null,
+      "satisfiedWithin": 0,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "shifts",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "all_visits_assigned",
+      "description": "Every visit is on a route. The violation is the number of visits on no route.",
+      "unit": "1",
+      "penaltyUnit": {
+        "fromInput": "/currency"
+      },
+      "tolerance": {
+        "relative": 0,
+        "absolute": 0
+      },
+      "parametersSchema": {
+        "type": "object",
+        "maxProperties": 0
+      },
+      "parameterFields": [],
+      "location": "An unassigned visit, at its item in the input, with amount 1.",
+      "penalty": "The sum of the unassigned visits' unassignedPenalty, in the input's currency.",
+      "satisfiedWithin": 0,
+      "definedBy": {
+        "kind": "constraint",
+        "id": "all_visits_assigned",
+        "version": "0.1.0"
+      }
+    }
+  ],
+  "combinedObjective": {
+    "form": "weighted_sum",
+    "value": "number",
+    "description": "The sum over selected objectives of weight times value divided by scale, plus the sum over soft instances of weight times penalty."
+  },
+  "combinedObjectiveForms": [
+    {
+      "form": "weighted_sum",
+      "value": "number",
+      "description": "The sum over selected objectives of weight times value divided by scale, plus the sum over soft instances of weight times penalty."
+    },
+    {
+      "form": "lexicographic",
+      "value": "ordered_list",
+      "description": "Core's ranked form, for a selection that gives its objectives and soft instances ranks, a lower rank counting first. An objective's value is rounded down to its bucket, floor(value / resolution) times the resolution, a value within Core's numeric tolerance of a bucket edge counting as on that edge; then negated when maximized; its term is its weight times that, divided by its scale. A soft instance's term is its weight times its penalty. The value lists each rank's sum of terms, one item per rank used, the lowest rank first, compared item by item."
+    }
+  ],
+  "vendorData": [],
+  "openEnums": [],
+  "evaluator": {
+    "path": "evaluator.py",
+    "digest": {
+      "sha256": "bc70ac2929803f3c66f36167dca6925361e8439791a47f50f1aefa7204fa1e38"
+    },
+    "command": [
+      "python3",
+      "evaluator.py"
+    ]
+  },
+  "cases": [
+    {
+      "path": "cases/currency-absent.json",
+      "digest": {
+        "sha256": "3aadc846d6df95c3b9ba74bb8b44aa750919e1a14a43bb78ebca8f89e86eff5f"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/duplicate-visit-id.json",
+      "digest": {
+        "sha256": "c41eded7c39130e301b80d3e918b94e6c32a52d13ebe5672c125804c0400662e"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/empty-skill-lists.json",
+      "digest": {
+        "sha256": "490bd0211de75637fc6669aee2d1c37a60c53af771d08e45c21b3048e34bcf7c"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/empty-time-window.json",
+      "digest": {
+        "sha256": "33f9d7166a886301ccb13d05a31fb622ddaf6c6cd5dada4e2da019fa583d96eb"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/feasible-plan.json",
+      "digest": {
+        "sha256": "0560cb184e96977f6006acbba0ada75ec557ea4f921fbf0224d8a0ef5dbef2bf"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/input-breaks-schema.json",
+      "digest": {
+        "sha256": "0af9dcadefe254e500a396227fe75bcdb2afb6697e69850bbb8af303ecdebb8d"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/instance-id-in-two-parts.json",
+      "digest": {
+        "sha256": "729b1a28b78a8b04b40763f78cc5829f67f94f24c26fd748fd416365d93aac15"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/matrix-not-square.json",
+      "digest": {
+        "sha256": "eaa1ccad0150a4cfbcff0db3161b933c4146b4cd7dbdae4677bb30ebe75800c0"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/no-vehicles.json",
+      "digest": {
+        "sha256": "efe88165bf49b944be56e033dd8131c055fccce37a724f691bc604cf562be728"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/no-visits.json",
+      "digest": {
+        "sha256": "7c19410a0c3db4133ec7d513f8097d446bfb6995c32152fa63699133d6b19d3e"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/objectives-with-scales-minimize-total-duration.json",
+      "digest": {
+        "sha256": "a2c8abe8f3c07f8d52e691d86d593971a12cc375aa87f37ac9bfc19b2634f143"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/objectives-with-scales-minimize-vehicles-used.json",
+      "digest": {
+        "sha256": "a4c28fbddf9aa54353acbb634d0ede8cf98cce845cca6529a14718c80cf9d67b"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/objectives-with-scales.json",
+      "digest": {
+        "sha256": "043d51e1d6e73abea91e7722b5c3ee184f2fafef1575cb2b30deb8eb40dfc96c"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/page-example.json",
+      "digest": {
+        "sha256": "dd4602ea62105032f0599972d74768c72ce443db40e89e1fabb113dce3ed882d"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/penalty-missing-when-soft.json",
+      "digest": {
+        "sha256": "23b99380131d951b6c83e99895d99845d8e7e68c2778d110a48f773592d6c009"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/preassigned-vehicle-absent.json",
+      "digest": {
+        "sha256": "f1d66e91738968278c111b91c6893e424dea96f3bd7caf742aaf97cd3df8fee5"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/preassigned-vehicle-unknown.json",
+      "digest": {
+        "sha256": "2d55724f914eca9f65f87579041fe7d95084635658b4764fbeab593b1bbc91ed"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/preassigned-visit-on-other-vehicle.json",
+      "digest": {
+        "sha256": "8a6c771fda80ac6b27774ebe78e93a9d2bf808e4de0c6b958cd00dd52faf69f1"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/preassigned-visit-unassigned.json",
+      "digest": {
+        "sha256": "377feddb62280c34049e70aa135c117a46be937221c4bbbce058650ea371b4d3"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/ranked-without-a-rank.json",
+      "digest": {
+        "sha256": "8eb31997946dff86b3de346bac44a022e472e704d77c89daeed4c16bef3fabe9"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/ranked.json",
+      "digest": {
+        "sha256": "5eba71d5b59c84d01600464cc3aae610e2cdeca9ef457fc1eb5561e0acc9ee03"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/required-skills-absent.json",
+      "digest": {
+        "sha256": "dd0bc4a1bec21eb57bbcd7103444c50a03af457b1dd324c26594f8aa10ff871c"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/route-outside-shift.json",
+      "digest": {
+        "sha256": "9f664643c9310476baffa9316720fe97fc6247c35ddf5e32e820114dd271a45e"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/route-over-volume-capacity.json",
+      "digest": {
+        "sha256": "39192b6ce4efdd233ee5e43c85b1474d59ec5f1c4082522449a784319d311215"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/route-over-weight-capacity.json",
+      "digest": {
+        "sha256": "6f7d44fb7dc5cbf0b2fdfaf585819d843615463cffc15078bfd19eddf9114240"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/service-before-arrival.json",
+      "digest": {
+        "sha256": "6ec20255a86561ba4ec4b0e950b08dcda1d64f20498cdaf8533bf9890db68a37"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/service-time-absent.json",
+      "digest": {
+        "sha256": "8f932c51e1362f8d8c7a8cd801e3ce3e32ca744284bac99e737f06ee66442078"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/shift-absent.json",
+      "digest": {
+        "sha256": "3f7e6f3c2174d50f95abd20f666e5927d1f9403706205e7ec9e2ffcbbb2272c2"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/skill-missing.json",
+      "digest": {
+        "sha256": "7b2ea0eb8b48301754ffacf27d2ca4785a2ac385c0ba9319c728b4945eaa7ddf"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/time-window-absent.json",
+      "digest": {
+        "sha256": "9c662ee364dd9c9a4898f3a51ca558dd630ee5c87f1bff5771d2b78afef8fc9b"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/unassigned-penalty-absent.json",
+      "digest": {
+        "sha256": "e778f23af72b6d5b32e05dbb1fea9e22840d99818e52149b372fed4583a29c24"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/unassigned-visit-hard.json",
+      "digest": {
+        "sha256": "9a5c36d4eff90c6bd1bdbaf3257732c3cf0763ab02456ca18cbc92c62bef6207"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/unassigned-visit-soft.json",
+      "digest": {
+        "sha256": "9be81c18ad2c5cfcd5e916a4d4ba33ae28956f168c1adcaae8dac99eefa4065b"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/unknown-vehicle.json",
+      "digest": {
+        "sha256": "fce18caf378a5ec5acfea697a6d406b53a008cf14cf2eb38a25ec0a50c952596"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/unsupported-selection-minimize-total-distance.json",
+      "digest": {
+        "sha256": "9c26aead4fec6cdff99f658d1c4bab3a57a185bb90587716bb3eaf464d2b7f59"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/unsupported-selection.json",
+      "digest": {
+        "sha256": "6a4a050e18e33034d856d1ef0c4f24df523189b26353fb28fa4034eb97091a4f"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/valid-input.json",
+      "digest": {
+        "sha256": "004833d0cc724f0cf841d3f8244b8b48df95f93392f5e695e3eee7bb375c9a6c"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/vehicle-skills-absent.json",
+      "digest": {
+        "sha256": "1dd719fbfa76d3718119616340492312e6e126cbe3e5e794e084c5492b73d15b"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/vehicle-with-two-routes.json",
+      "digest": {
+        "sha256": "db2172b363d16b756effd6c08bd9abd81992e82e654f48f401fdf7809d5a3285"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/vendor-data-ignored.json",
+      "digest": {
+        "sha256": "1ff95cd93243e2bba47c9208930785efa413cc1a25a8da6661187362898699af"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/visit-missing-from-matrix.json",
+      "digest": {
+        "sha256": "363bbf5c4f91874d80279d90d67f64aa8452a950a514f98b5388189cf8229508"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/visit-outside-window.json",
+      "digest": {
+        "sha256": "c5d73619d9be2a5e9604a781393c4f3e6fd9e5e48e505883218db85928fdd4e1"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/visit-served-twice.json",
+      "digest": {
+        "sha256": "305a964c4d0f738035d055d116555a4f7eb601ddf0de31b3e6de61611d658579"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/visit-volume-missing-when-selected.json",
+      "digest": {
+        "sha256": "f4196eab4d2d1e6120dd2da395505588ab6baeeb5488ceb88e67346138c1593f"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/volume-absent.json",
+      "digest": {
+        "sha256": "b6a4e710db9fc6e9617a03286fd26ed0463d561ac64b64c43c5d4c7e62256d92"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "cases/volume-missing-when-selected.json",
+      "digest": {
+        "sha256": "b4ad0835382644dbae41cf20d7809e5c1c378f71eb300985ad08c166edece2c7"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "cases/weighted-sum-of-every-part.json",
+      "digest": {
+        "sha256": "72306572db518239a03df50f10d5c1cddeef129a9e73baff4d7f3bc6278da2a2"
+      },
+      "layer": "problem_definition_evaluation"
+    }
+  ],
+  "tolerance": {
+    "relative": 1e-09,
+    "absolute": 1e-06
+  }
+}

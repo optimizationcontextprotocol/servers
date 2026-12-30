@@ -1,0 +1,150 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "fill-rate-soft-with-scales-minimize-lost-sales",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for fill_rate selected soft (its penalty prices the shortfall with the lost sale cost) and for two objectives combined with scales. Moved from inventory.replenishment 0.2.0 case fill-rate-soft-with-scales, with its selection and input cut to the objective minimize_lost_sales",
+  "package": {
+    "kind": "objective",
+    "id": "minimize_lost_sales",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "order_days": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_lost_sales",
+        "weight": 1,
+        "parameters": {
+          "scale": 10
+        }
+      }
+    ],
+    "constraints": [],
+    "solution": {
+      "orders": [
+        {
+          "product_id": "milk",
+          "quantities": [
+            22,
+            0,
+            22,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "product_id": "rice",
+          "quantities": [
+            15,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 1.1,
+    "metrics": [
+      {
+        "id": "total_cost",
+        "value": 85.625,
+        "reason": null
+      },
+      {
+        "id": "ordering_cost",
+        "value": 60,
+        "reason": null
+      },
+      {
+        "id": "holding_cost",
+        "value": 25.625,
+        "reason": null
+      },
+      {
+        "id": "waste_cost",
+        "value": 0.0,
+        "reason": null
+      },
+      {
+        "id": "lost_sales",
+        "value": 11,
+        "reason": null
+      },
+      {
+        "id": "fill_rate",
+        "value": 0.8952380952380953,
+        "reason": null
+      },
+      {
+        "id": "expired_units",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "order_count",
+        "value": 3,
+        "reason": null
+      },
+      {
+        "id": "peak_storage_volume",
+        "value": null,
+        "reason": "a product has no unit_volume"
+      }
+    ],
+    "constraints": [],
+    "issues": []
+  }
+}

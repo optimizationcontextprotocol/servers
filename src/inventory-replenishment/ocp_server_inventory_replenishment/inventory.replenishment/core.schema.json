@@ -1,0 +1,5459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optimizationcontextprotocol.io/schemas/draft/core.json",
+  "title": "OCP Core 0.1.0 (draft)",
+  "description": "Generated from schema/draft/core.ts by scripts/generate-schema.mjs. Do not edit by hand.",
+  "$ref": "#/$defs/Message",
+  "$defs": {
+    "AppliedConstraint": {
+      "description": "A selected constraint as the server applies it: nothing left to a default.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HardAppliedConstraint"
+        },
+        {
+          "$ref": "#/$defs/SoftAppliedConstraint"
+        }
+      ]
+    },
+    "AppliedObjective": {
+      "description": "A selected objective as the server applies it: nothing left to a default.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The objective.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "weight": {
+          "description": "The weight applied.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "rank": {
+          "description": "The rank applied; present only in a ranked selection, combined `lexicographic`.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "resolution": {
+          "description": "The resolution applied; present only in a ranked selection, combined `lexicographic`.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The parameters applied, with defaults filled in."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "parameters",
+        "weight"
+      ]
+    },
+    "AppliedSelection": {
+      "description": "A selection as the server applies it, with every value stated: the\n`appliedSelection` of a result.",
+      "type": "object",
+      "properties": {
+        "objectives": {
+          "description": "The objectives applied.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppliedObjective"
+          }
+        },
+        "constraints": {
+          "description": "The constraint instances applied.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppliedConstraint"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "constraints",
+        "objectives"
+      ]
+    },
+    "Assembler": {
+      "description": "The program that assembles a lock into its package, pinned by the SHA-256\nof its bytes. Assembly is a reproducible build: the same assembler and the\nsame lock always give the same package. For modules of the `python3-stdlib`\nruntime, the assembler is also the code every assembled Evaluator runs to\ncheck a request in phases and combine the objectives, so its digest pins\nthat code too. The pin names no protocol version: a new one leaves the\ndefinition as it is.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The assembler, under its author's prefix, such as `io.optimizationcontextprotocol/assembler`."
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest",
+          "description": "The SHA-256 of the assembler's program, its exact bytes."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "id",
+        "version"
+      ]
+    },
+    "BasePackage": {
+      "description": "A base: the entities a problem is about, the solution's shape, the rules,\nthe metrics and input fields that several parts share, and how Core's two\ncombined objective forms read in its terms, with the module that checks the\ninput, the selection's shared data and the rules, and builds the view that parts\nmeasure with. A base names no part. There is one base per shape of solution\nand meaning of its numbers.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "BasePackage"
+        },
+        "id": {
+          "description": "A plain ID for a base published with the specification, such as\n`scheduling.shifts`; a `VendorId` for any other.",
+          "pattern": "^([a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "inputSchema": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The input schema before any part adds to it, with the vendor data slot on every object."
+        },
+        "solutionSchema": {
+          "$ref": "#/$defs/JsonObject"
+        },
+        "inputFields": {
+          "description": "The base's own input fields; `requiredBy` and `requiredWhenSoft` name no part.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputFieldDefinition"
+          }
+        },
+        "solutionFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SolutionFieldDefinition"
+          }
+        },
+        "issueCodes": {
+          "description": "Issue codes the base's module may report beyond Core's, including any two parts share.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IssueCodeDefinition"
+          }
+        },
+        "rules": {
+          "description": "Rules that always hold, whatever is selected.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DefinitionRule"
+          }
+        },
+        "metrics": {
+          "description": "Metrics the base computes: those of its own fields and those several parts share.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricDefinition"
+          }
+        },
+        "combinedObjectiveForms": {
+          "description": "Core's two combined objective forms, `weighted_sum` and `lexicographic`,\neach once, with its description in this base's terms and its agreement\ntolerance. Every definition built on the base offers both: a selection\nwithout ranks is a weighted sum, one with ranks lexicographic.",
+          "minItems": 2,
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CoreCombinedObjectiveDefinition"
+          }
+        },
+        "openEnums": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpenEnumDefinition"
+          }
+        },
+        "module": {
+          "$ref": "#/$defs/ModuleFile"
+        },
+        "cases": {
+          "description": "The base's cases: each selects no part.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProblemDefinitionCase"
+          }
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Tolerance",
+          "description": "How close a server's number must be to the Evaluator's, unless a metric gives its own."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the document uses; `{}` or absent for none."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "combinedObjectiveForms",
+        "id",
+        "inputFields",
+        "inputSchema",
+        "issueCodes",
+        "kind",
+        "metrics",
+        "module",
+        "openEnums",
+        "rules",
+        "solutionFields",
+        "solutionSchema",
+        "title",
+        "tolerance",
+        "version"
+      ]
+    },
+    "BaseRange": {
+      "description": "The base a part is written for, and the versions of it the part works with.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "pattern": "^([a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "version": {
+          "description": "A caret range, as npm and Cargo read it, which allows changes that keep\nthe left-most non-zero part (`^1.2.0` is 1.x from 1.2.0; `^0.3.0` is\n0.3.x; `^0.0.3` is 0.0.3 only), or one exact version. A caret range takes\na pre-release version only when it names a pre-release of the same x.y.z.",
+          "pattern": "^\\^?[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "BindingSizeLimits": {
+      "description": "The size limits of one binding, in bytes. Every server accepts requests of\nat least 128 KiB and can send responses of at least 1 MiB.",
+      "type": "object",
+      "properties": {
+        "maxRequestBytes": {
+          "description": "The largest request the server accepts. A larger one is rejected with\n`LIMIT_EXCEEDED`, unread.",
+          "type": "integer",
+          "minimum": 131072,
+          "maximum": 9007199254740991
+        },
+        "maxResponseBytes": {
+          "description": "The largest response the server sends. An answer that would be larger is\nreplaced by a `Failure` with `LIMIT_EXCEEDED`.",
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "maxRequestBytes",
+        "maxResponseBytes"
+      ]
+    },
+    "Budget": {
+      "description": "The time a client gives a solve.",
+      "type": "object",
+      "properties": {
+        "timeLimitMs": {
+          "description": "The requested upper limit on the server's search, in milliseconds. It\nbounds the search only, not the whole call: checking the request, the\nreference Evaluator and sending the answer come on top.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "timeLimitMs"
+      ]
+    },
+    "BudgetBounds": {
+      "description": "The time limits a server accepts. A budget outside them is an issue,\n`UNSUPPORTED_SELECTION` at `/budget/timeLimitMs`, in the result; it is never\nadjusted.",
+      "type": "object",
+      "properties": {
+        "minTimeLimitMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxTimeLimitMs": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "CancelJobRequest": {
+      "description": "Asks the server to cancel a solve job.",
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "CancelJobRequest"
+        },
+        "jobId": {
+          "description": "The job, as the server named it.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "jobId",
+        "kind",
+        "protocolVersion"
+      ]
+    },
+    "CaseInfeasibility": {
+      "description": "A case's statement that its input and selection admit no plan: no\nsolution keeps the definition's rules and every hard instance the case\nselects. A conformance suite then expects `infeasible` from a server for\nthat input and selection, and a feasible plan from a server refutes the\ncase, a defect of the definition.",
+      "type": "object",
+      "properties": {
+        "conflictSet": {
+          "description": "Hard instances of the case's selection that admit no solution together\nwith the definition's rules, in the form of a `conflict_set`\ncertificate's `data`. The definition check confirms it by trying every\nsolution of the case's input that the base's module lists, so the input\nis small enough to try them all. Null when it is not, or for a version\npublished whole, which has no base module, and `reason` then says why.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConflictSet"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "description": "Why the case gives no conflict set, such as the number of solutions its\ninput has; null when it gives one.",
+          "minLength": 1,
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "conflictSet",
+        "reason"
+      ]
+    },
+    "CertificateKind": {
+      "description": "A kind of certificate: Core's `conflict_set`, or a vendor's kind, a\n`VendorId`, that an extension carries.",
+      "pattern": "^(conflict_set|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+      "type": "string"
+    },
+    "CheckedInfeasibility": {
+      "description": "An infeasibility certificate of a kind Core does not define, such as a\nFarkas certificate or a DRAT proof, under its author's prefix. The kind is\ncarried by an extension, which defines `data`'s form, what it must show\nand how a checker checks it. A server returns the kind only when its\ncapability lists it in `certificateKinds`, which it may only when the\ncapability declares that extension. `checker` names the tool the server\nused to check it.",
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "const": "infeasible"
+        },
+        "kind": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The certificate's kind, under its author's prefix, as the extension that carries it names it."
+        },
+        "checker": {
+          "$ref": "#/$defs/Checker"
+        },
+        "data": {
+          "$ref": "#/$defs/JsonObject"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "checker",
+        "claim",
+        "data",
+        "kind"
+      ]
+    },
+    "CheckedOptimality": {
+      "description": "An optimality certificate of a kind Core does not define, such as a proof\nlog, under its author's prefix. The kind is carried by an extension, which\ndefines `data`'s form, what it must show and how a checker checks it. A\nserver returns the kind only when its capability lists it in\n`certificateKinds`, which it may only when the capability declares that\nextension. `checker` names the tool the server used to check it.",
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "const": "optimal"
+        },
+        "kind": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The certificate's kind, under its author's prefix, as the extension that carries it names it."
+        },
+        "checker": {
+          "$ref": "#/$defs/Checker"
+        },
+        "data": {
+          "$ref": "#/$defs/JsonObject"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "checker",
+        "claim",
+        "data",
+        "kind"
+      ]
+    },
+    "Checker": {
+      "description": "The tool the server used to check a certificate: its identifier, exact\nversion, and the SHA-256 of the program as the server ran it, so that a\nclient that can obtain the same program can run it again. What a\ncertificate must show is set by its kind, not by this tool: any complete\nmethod can check it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The tool, under its author's prefix."
+        },
+        "version": {
+          "description": "The tool's exact version.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest",
+          "description": "The SHA-256 of the tool's program, its exact bytes as the server ran it."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "id",
+        "version"
+      ]
+    },
+    "CombinedObjectiveDefinition": {
+      "description": "How the selected objectives and soft constraints combine into the one value\nthe server minimizes, which the Evaluator computes. Core defines two forms.\n`weighted_sum`: the sum of each objective's weight times its value (negated\nfor a maximized objective, divided by its `scale` parameter when it has one)\nplus each soft instance's weight times its penalty. `lexicographic`: a list\nwith one such sum per rank used, the lowest rank first, each objective's\nvalue first grouped into buckets of its resolution, compared item by item. A selection\nwith ranks is combined `lexicographic`, one without ranks `weighted_sum`.\nAny other form is `defined`, the definition's own, or a vendor's, and\n`description` states it.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/CombinedObjectiveForm"
+        },
+        "value": {
+          "description": "`ordered_list` when the value is a list compared item by item.",
+          "enum": [
+            "number",
+            "ordered_list"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Tolerance"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "form",
+        "value"
+      ]
+    },
+    "CombinedObjectiveForm": {
+      "description": "A combined objective form: Core's `weighted_sum` or `lexicographic`;\n`defined`, the own form of a version published whole; or a vendor's\nform, a `VendorId`.",
+      "pattern": "^(weighted_sum|lexicographic|defined|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+      "type": "string"
+    },
+    "ConflictSet": {
+      "description": "The constraint instances of a conflict set: together with the definition's\nrules, which always hold, they cannot all hold for any solution.",
+      "type": "object",
+      "properties": {
+        "instances": {
+          "description": "Instance IDs of hard instances in the applied selection, each with its\nparameters as applied. An ID that the applied selection does not have,\nor that names a soft instance, makes the certificate invalid. Empty when\nthe rules alone cannot hold for this input.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "minimal": {
+          "description": "Whether the set is irreducible: leaving out any one instance leaves\ninstances that a solution can all satisfy.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "instances",
+        "minimal"
+      ]
+    },
+    "ConflictSetInfeasibility": {
+      "description": "Infeasibility certified by a conflict set. The kind says what must hold:\nevery member is a hard instance of the applied selection; with the\ndefinition's rules, the members admit no solution; and, when `minimal`,\nleaving out any one member admits one. Any complete method can check it.\nA server returns it only when its capability lists `conflict_set` in\n`certificateKinds`.",
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "const": "infeasible"
+        },
+        "kind": {
+          "type": "string",
+          "const": "conflict_set"
+        },
+        "checker": {
+          "$ref": "#/$defs/Checker"
+        },
+        "data": {
+          "$ref": "#/$defs/ConflictSet"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "checker",
+        "claim",
+        "data",
+        "kind"
+      ]
+    },
+    "Conformance": {
+      "description": "A report of the checks a conformance suite ran against an implementation.",
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "Conformance"
+        },
+        "implementation": {
+          "$ref": "#/$defs/Implementation",
+          "description": "The implementation that was checked."
+        },
+        "artifact": {
+          "$ref": "#/$defs/Digest",
+          "description": "The SHA-256 of the exact artifact that was checked, when the suite was\ngiven it; a check of a running server, by its address, has none."
+        },
+        "suite": {
+          "$ref": "#/$defs/Reference",
+          "description": "The conformance suite and its version."
+        },
+        "problemDefinitions": {
+          "description": "The Problem Definition versions checked.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reference"
+          }
+        },
+        "checks": {
+          "description": "Each check that ran, with its layer and outcome.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConformanceCheck"
+          }
+        },
+        "outsideDefinition": {
+          "description": "For each Problem Definition checked, what the server offers beyond it:\nits own objectives, constraints and metrics. It does not change any\ncheck's outcome.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutsideDefinition"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "checks",
+        "implementation",
+        "kind",
+        "problemDefinitions",
+        "protocolVersion",
+        "suite"
+      ]
+    },
+    "ConformanceCheck": {
+      "description": "One check a conformance suite ran, and its outcome.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The check's identifier within its suite.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "layer": {
+          "description": "What the check tests: the protocol; a Problem Definition's input cases;\nits evaluation cases; or whether the capability tells the truth.",
+          "enum": [
+            "capability",
+            "problem_definition_evaluation",
+            "problem_definition_input",
+            "protocol"
+          ],
+          "type": "string"
+        },
+        "problemDefinition": {
+          "description": "The Problem Definition a definition-layer check is about; null for the other layers.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "package": {
+          "$ref": "#/$defs/PackageReference",
+          "description": "For a definition-layer check of a definition with a lock: the base or part\nwhose case it ran."
+        },
+        "status": {
+          "description": "The outcome of the check.",
+          "enum": [
+            "FAIL",
+            "NOT_APPLICABLE",
+            "NOT_TESTED",
+            "PASS"
+          ],
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "layer",
+        "problemDefinition",
+        "reason",
+        "status"
+      ]
+    },
+    "ConstraintDeclaration": {
+      "description": "A constraint the server offers. Every feasible solution satisfies a hard\ninstance, however the server keeps it; a soft instance's penalty, times its\nweight, is part of what the server minimizes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The constraint's ID: the Problem Definition's, or a `VendorId` for the server's own.",
+          "minLength": 1,
+          "pattern": "^([^/]+|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "supportedHardness": {
+          "description": "The hardness a client may choose: `hard`, `soft` or both.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "enum": [
+              "hard",
+              "soft"
+            ],
+            "type": "string"
+          }
+        },
+        "weighted": {
+          "description": "Whether the client chooses a soft instance's weight. When false, the\ncapability's `selectionSchema` accepts one weight only, which the client\nsends.",
+          "type": "boolean"
+        },
+        "multipleInstances": {
+          "description": "Whether the constraint can be selected more than once, as several instances.",
+          "type": "boolean"
+        },
+        "parametersSchema": {
+          "description": "A standalone JSON Schema for the constraint's parameters. It may accept fewer\nvalues than the Problem Definition, but its defaults are the definition's.\nOne that accepts only the empty object when it has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "definition": {
+          "description": "Only on the server's own constraints, whose IDs are vendor-prefixed.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "The unit of the constraint's violation."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "multipleInstances",
+        "parametersSchema",
+        "supportedHardness",
+        "unit",
+        "weighted"
+      ]
+    },
+    "ConstraintDefinition": {
+      "description": "A constraint the Problem Definition defines: what it measures, where it is broken, and its penalty when soft.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "The unit of its violation, which the Evaluator computes."
+        },
+        "penaltyUnit": {
+          "$ref": "#/$defs/Unit",
+          "description": "The unit of a soft instance's penalty, when it is not the violation's."
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Tolerance",
+          "description": "How close a server's violation must be to the Evaluator's, when not the definition's tolerance."
+        },
+        "parametersSchema": {
+          "description": "A standalone JSON Schema for its parameters, such as a limit, with their defaults.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "parameterFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParameterField"
+          }
+        },
+        "location": {
+          "description": "What one place where it is broken is, such as \"a late stop\"; the\nEvaluator reports each.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "locationDetailSchema": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "A standalone JSON Schema for a location's `detail`, when its locations\ncarry one, such as `{date}` for a coverage row broken on several dates."
+        },
+        "penalty": {
+          "description": "The penalty a soft instance's weight multiplies, when it is not the\nviolation itself, such as \"the sum of each stop's lateness to the power\n`exponent`\".",
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "satisfiedWithin": {
+          "description": "The violation at or below which the constraint counts as satisfied; 0 for\nexact, as for integer data.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "definedBy": {
+          "$ref": "#/$defs/PackageReference",
+          "description": "In a definition assembled from a lock: the constraint part that defines\nit, as a case's `package` names one, so that conformance judges it under\nthat name. Absent in a version published whole."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "id",
+        "location",
+        "parameterFields",
+        "parametersSchema",
+        "penalty",
+        "satisfiedWithin",
+        "unit"
+      ]
+    },
+    "ConstraintEvaluation": {
+      "description": "A constraint instance in a result: evaluated, or not evaluated with a reason.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EvaluatedConstraint"
+        },
+        {
+          "$ref": "#/$defs/NotEvaluatedConstraint"
+        }
+      ]
+    },
+    "ConstraintPackage": {
+      "description": "A constraint part: one constraint a client can select, with the input it\nadds, the base fields it reads, and the module that measures it. It depends\non its base only, never on another part.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "ConstraintPackage"
+        },
+        "id": {
+          "description": "A plain ID for a part its base's maintainers publish, such as `coverage`;\na `VendorId` for anyone else's, such as `com.example/max-hours`. The base\nis the namespace.",
+          "pattern": "^([a-z][a-z0-9_]*|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/BaseRange"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "The unit of its violation, which the Evaluator computes."
+        },
+        "penaltyUnit": {
+          "$ref": "#/$defs/Unit",
+          "description": "The unit of a soft instance's penalty, when it is not the violation's."
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Tolerance",
+          "description": "How close a server's violation must be to the Evaluator's, when not the base's tolerance."
+        },
+        "parametersSchema": {
+          "description": "A standalone JSON Schema for its parameters, with their defaults.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "parameterFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParameterField"
+          }
+        },
+        "location": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "locationDetailSchema": {
+          "$ref": "#/$defs/JsonObject"
+        },
+        "penalty": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "satisfiedWithin": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "input": {
+          "$ref": "#/$defs/PartInput"
+        },
+        "inputFields": {
+          "description": "The declarations of the input fields it adds.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputFieldDefinition"
+          }
+        },
+        "issueCodes": {
+          "description": "Issue codes only this part reports.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IssueCodeDefinition"
+          }
+        },
+        "metrics": {
+          "description": "Metrics only this part computes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricDefinition"
+          }
+        },
+        "module": {
+          "$ref": "#/$defs/ModuleFile"
+        },
+        "cases": {
+          "description": "The part's cases: each selects this constraint and nothing else.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProblemDefinitionCase"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the document uses; `{}` or absent for none."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "cases",
+        "description",
+        "id",
+        "input",
+        "inputFields",
+        "issueCodes",
+        "kind",
+        "location",
+        "metrics",
+        "module",
+        "parameterFields",
+        "parametersSchema",
+        "penalty",
+        "satisfiedWithin",
+        "unit",
+        "version"
+      ]
+    },
+    "ConstraintSelection": {
+      "description": "A constraint the client selects: one instance of a constraint the capability\ndeclares, hard or soft. A parameter the client leaves out takes the Problem\nDefinition's default.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HardConstraintSelection"
+        },
+        {
+          "$ref": "#/$defs/SoftConstraintSelection"
+        }
+      ]
+    },
+    "CoreCombinedObjectiveDefinition": {
+      "description": "One of Core's two combined objective forms, as a base's definitions compute\nit: its description in the base's terms and its agreement tolerance.",
+      "type": "object",
+      "properties": {
+        "form": {
+          "enum": [
+            "lexicographic",
+            "weighted_sum"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "description": "`ordered_list` when the value is a list compared item by item.",
+          "enum": [
+            "number",
+            "ordered_list"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Tolerance"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "form",
+        "value"
+      ]
+    },
+    "DefinitionRule": {
+      "description": "A rule the definition always holds, which the client does not select. A\n`validity` rule says what makes output a solution of this problem, such as\n\"each visit served at most once\"; an `input_data` rule is what an input field\nmeans, in force when the client sends it, such as a preassigned vehicle. A\nsolution that breaks either is invalid: it is rejected with issues naming the\nrule, never measured.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "input_data",
+            "validity"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fields": {
+          "description": "The input fields the rule reads, as JSON Pointers; for an `input_data`\nrule, the fields that bring it into force.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "fields",
+        "id",
+        "kind"
+      ]
+    },
+    "Digest": {
+      "description": "A SHA-256 digest, as lowercase hexadecimal.",
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ]
+    },
+    "DoneSolveJob": {
+      "description": "A finished solve job and how its solve ended.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "`queued`, `running` or `done`.",
+          "type": "string",
+          "const": "done"
+        },
+        "outcome": {
+          "description": "How the solve ended, the `SolveResult` or `Failure` a direct answer would have been; null until the job is `done`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FeasibleSolveResult"
+            },
+            {
+              "$ref": "#/$defs/OptimalSolveResult"
+            },
+            {
+              "$ref": "#/$defs/InfeasibleSolveResult"
+            },
+            {
+              "$ref": "#/$defs/UnknownSolveResult"
+            },
+            {
+              "$ref": "#/$defs/InvalidRequestSolveResult"
+            },
+            {
+              "$ref": "#/$defs/Failure"
+            }
+          ]
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "SolveJob"
+        },
+        "jobId": {
+          "description": "Chosen by the server, unique among the jobs it keeps. Not a credential.\nSeparate from `solveId`, which the client chooses and may be guessable.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "solveId": {
+          "description": "The solve the job runs, as named by the client. Sending the same solve\nagain returns this job.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "cancelRequested": {
+          "description": "Whether the client has asked to cancel the job.",
+          "type": "boolean"
+        },
+        "createdAt": {
+          "description": "When the server created the job (RFC 3339).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "updatedAt": {
+          "description": "When the job last changed (RFC 3339).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "expiresAt": {
+          "description": "Until when the server keeps the job and its outcome (RFC 3339).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cancelRequested",
+        "createdAt",
+        "expiresAt",
+        "jobId",
+        "kind",
+        "outcome",
+        "protocolVersion",
+        "solveId",
+        "state",
+        "updatedAt"
+      ]
+    },
+    "EvaluateRequest": {
+      "description": "A solution to measure against a problem. Nothing is solved.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "EvaluateRequest"
+        },
+        "solveId": {
+          "description": "The solve whose solution is measured, when there is one. A plan made\nanother way, such as by hand, has none.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "solution": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The solution, in the form the Problem Definition's solution schema gives."
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/Reference",
+          "description": "The Problem Definition, as the server's capability names it. The input follows it."
+        },
+        "input": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The problem's data, in the form the Problem Definition's input schema gives."
+        },
+        "objectives": {
+          "description": "The selected objectives, each with its weight and parameters. May be empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectiveSelection"
+          }
+        },
+        "constraints": {
+          "description": "The selected constraint instances, each hard or soft.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintSelection"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "constraints",
+        "input",
+        "kind",
+        "objectives",
+        "problemDefinition",
+        "protocolVersion",
+        "solution"
+      ]
+    },
+    "EvaluateResult": {
+      "description": "A solution measured against a problem. Nothing is solved.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ValidEvaluateResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidEvaluateResult"
+        }
+      ]
+    },
+    "EvaluatedConstraint": {
+      "description": "An evaluated constraint. A violation within the constraint's tolerance\n(exactly 0 unless the Problem Definition gives one) means it is satisfied.",
+      "type": "object",
+      "properties": {
+        "violation": {
+          "description": "The amount by which it is broken, by the Problem Definition's formula.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "penalty": {
+          "description": "For a soft instance: what its weight multiplies, by the Problem\nDefinition's penalty formula (the violation itself unless it gives one).\nNull for a hard instance.",
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "locations": {
+          "description": "Where it is broken: one entry per place the Problem Definition counts, so\nthe number of places is the length of the list. Empty when satisfied.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ViolationLocation"
+          }
+        },
+        "reason": {
+          "type": "null"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "instanceId": {
+          "description": "The instance evaluated, as in the applied selection.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instanceId",
+        "penalty",
+        "reason",
+        "unit",
+        "violation"
+      ]
+    },
+    "EvaluatedMetric": {
+      "description": "A metric with a value.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "null"
+        },
+        "id": {
+          "description": "A metric the Problem Definition defines, by its ID there; or the server's\nown metric, with a vendor-prefixed ID (a `VendorId`), which the\ncapability's `metrics` declares.",
+          "minLength": 1,
+          "pattern": "^([^/]+|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The metric's parameters, when it has any: those of the selected objective\nthat uses it, or the definition's defaults."
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "reason",
+        "unit",
+        "value"
+      ]
+    },
+    "EvaluatorConstraint": {
+      "description": "A constraint instance as the Evaluator measures it.",
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "violation": {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "penalty": {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ViolationLocation"
+          }
+        },
+        "reason": {
+          "description": "Why the violation is null; null when it has one.",
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "instanceId",
+        "locations",
+        "penalty",
+        "reason",
+        "violation"
+      ]
+    },
+    "EvaluatorFile": {
+      "description": "The reference Evaluator: a program in the package, run as `command` in the\npackage's directory. It reads one `EvaluatorRequest` as JSON on standard\ninput and writes one `EvaluatorResponse` as JSON on standard output.",
+      "type": "object",
+      "properties": {
+        "command": {
+          "description": "The command and its arguments, such as `[\"python3\", \"evaluator.py\"]`.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "digest",
+        "path"
+      ]
+    },
+    "EvaluatorMetric": {
+      "description": "A metric as the Evaluator computes it.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject"
+        },
+        "value": {
+          "type": [
+            "null",
+            "number"
+          ]
+        },
+        "reason": {
+          "description": "Why the value is null; null when it has a value.",
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "reason",
+        "value"
+      ]
+    },
+    "EvaluatorRequest": {
+      "description": "What the Evaluator reads: an input, an applied selection and, to measure a\nsolution, the solution. Without `solution` it checks only the input and the\nselection, as validate does. The fields sit as they do in an\n`EvaluateRequest`, so an issue's path means the same in both.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/JsonObject"
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppliedObjective"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AppliedConstraint"
+          }
+        },
+        "solution": {
+          "$ref": "#/$defs/JsonObject"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "constraints",
+        "input",
+        "objectives"
+      ]
+    },
+    "EvaluatorResponse": {
+      "description": "What the Evaluator writes. `valid` is false when the input, the selection or\nthe solution breaks the definition's schemas, checks or rules; `issues` then\nsay where, and nothing is measured.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "combinedObjective": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvaluatorMetric"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvaluatorConstraint"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "combinedObjective",
+        "constraints",
+        "issues",
+        "metrics",
+        "valid"
+      ]
+    },
+    "Extension": {
+      "description": "One extension in use: behavior or data that this version of Core does not define. Its identifier is its key in `extensions`.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The version of the extension's definition, matched exactly.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "required": {
+          "description": "If true, a receiver that does not support the extension rejects the message.",
+          "type": "boolean"
+        },
+        "value": {
+          "description": "Extension-defined content."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "value",
+        "version"
+      ]
+    },
+    "Extensions": {
+      "description": "The extensions a message or document uses, keyed by each extension's\nidentifier, a `VendorId`. A key appears once, so an extension cannot be\nlisted twice. In a base, part or lock document the rules are a message's:\na tool refuses a document with a required extension it does not know, and\nno extension changes what a Core field of the document means.",
+      "propertyNames": {
+        "pattern": "^[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$"
+      },
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Extension"
+      }
+    },
+    "Failure": {
+      "description": "An error returned instead of the expected message.",
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "Failure"
+        },
+        "solveId": {
+          "description": "The solve ID of the request, or null when the request carries none (get\ncapability, get input schema, get job, cancel job) or the server could not\nread one from it (a body over the size limit, a body that is not JSON, a\nmessage without a valid `solveId`).",
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "error": {
+          "$ref": "#/$defs/FailureError",
+          "description": "What went wrong."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "error",
+        "kind",
+        "protocolVersion",
+        "solveId"
+      ]
+    },
+    "FailureError": {
+      "description": "What went wrong: an error code, a message, whether trying again could succeed, and the issues behind it.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The error code (see the base protocol's error codes).",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": "string"
+        },
+        "message": {
+          "description": "A message for people. It never exposes internal secrets or tracebacks.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether sending the same call again could succeed. Not an instruction to retry.",
+          "type": "boolean"
+        },
+        "issues": {
+          "description": "Detail: each field at fault, with a code and a message.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "supportedProtocolVersions": {
+          "description": "With `VERSION_MISMATCH` on the protocol version only: every protocol\nversion the server supports, so the client can send one of them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "issues",
+        "message",
+        "retryable"
+      ]
+    },
+    "FeasibleSolveResult": {
+      "description": "A solution that satisfies the problem's hard constraints; not a claim of optimality.",
+      "type": "object",
+      "properties": {
+        "appliedSelection": {
+          "$ref": "#/$defs/AppliedSelection",
+          "description": "The selection the server applied, with the definition's parameter defaults filled in."
+        },
+        "issues": {
+          "description": "What is wrong with the request's input or selection, so that nothing was\nsolved. Empty unless the termination is `invalid_request`.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "status": {
+          "description": "`feasible`, `optimal`, `infeasible` or `unknown`.",
+          "type": "string",
+          "const": "feasible"
+        },
+        "termination": {
+          "$ref": "#/$defs/Termination",
+          "description": "Why the search stopped."
+        },
+        "solution": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The solution, in the form of the Problem Definition's solution schema, or as an extension the request used says; null for `infeasible` and `unknown` without a best plan."
+        },
+        "combinedObjective": {
+          "description": "The combined objective of the solution as returned, as the Problem Definition computes it; null without a solution, or when a selected objective's metric has no value for it.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "proof": {
+          "description": "Why `optimal` or `infeasible` holds: the report of the solver named in `provenance`, or a certificate a named checker can check. Null for `feasible` and `unknown`.",
+          "type": "null"
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "SolveResult"
+        },
+        "solveId": {
+          "description": "The solve ID of the request.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "metrics": {
+          "description": "Every metric the Problem Definition defines, measured on the solution as\nreturned, and any of the server's own metrics. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "constraints": {
+          "description": "One evaluation per constraint instance in the applied selection. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintEvaluation"
+          }
+        },
+        "objectiveBound": {
+          "description": "The best bound the solver proved on the combined objective, if it proved\none: no solution has a lower combined objective, the one returned\nincluded. Under `lexicographic`, a list with one item per rank used,\npossibly only the first: item i is of the i-th rank used, in increasing\norder, and bounds it among the plans that equal the result's list on\nevery earlier item.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The software that produced the result, and the solve parameters it used."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "combinedObjective",
+        "constraints",
+        "issues",
+        "kind",
+        "metrics",
+        "objectiveBound",
+        "problemDefinition",
+        "proof",
+        "protocolVersion",
+        "provenance",
+        "solution",
+        "solveId",
+        "status",
+        "termination"
+      ]
+    },
+    "Fingerprints": {
+      "description": "Digests that tie a result to exactly what was solved: the SHA-256 of the\nRFC 8785 form of the request's input as received, and of the applied\nselection. The definition's own fingerprint is the result's\n`problemDefinition.digest`. Two results with equal fingerprints and digest\nanswer the same problem when neither server fetched data, or when the data\neach result reports it fetched is equal.",
+      "type": "object",
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/Digest",
+          "description": "The SHA-256 of the RFC 8785 form of the request's `input` as the server\nreceived it, after resolving a document reference and before adding any\ndata it fetches."
+        },
+        "selection": {
+          "description": "The SHA-256 of the RFC 8785 form of the result's `appliedSelection`,\nwith defaults filled in, its objectives ordered by `id` and its\nconstraint instances by `instanceId`, each compared as UTF-16 code units\nas RFC 8785 sorts member names; null when `appliedSelection` is null.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "selection"
+      ]
+    },
+    "GetCapabilityRequest": {
+      "description": "Asks a server what it offers.",
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "GetCapabilityRequest"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/Reference",
+          "description": "Which served Problem Definition version to describe, for a server that\nserves several; without it, the first one `problemDefinitions` lists."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "protocolVersion"
+      ]
+    },
+    "GetCapabilityResult": {
+      "description": "What a server declares about itself: its capability.",
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "GetCapabilityResult"
+        },
+        "serverInfo": {
+          "$ref": "#/$defs/Implementation",
+          "description": "The server software and its version; recorded, not used for compatibility."
+        },
+        "problemDefinitions": {
+          "description": "Every Problem Definition version the server serves, each with its digest\nand its lock. A server describes one of them at a time: the one asked\nfor, or the first.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServedProblemDefinitionVersion"
+          }
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ServedProblemDefinition",
+          "description": "The Problem Definition version this capability describes, with its\nschemas, its digest and its lock. Everything below is about this version."
+        },
+        "objectives": {
+          "description": "The objectives a client can select.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectiveDeclaration"
+          }
+        },
+        "constraints": {
+          "description": "The constraints a client can select.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintDeclaration"
+          }
+        },
+        "combinedObjectiveForms": {
+          "description": "The combined objective forms this server computes for the described\ndefinition, among those the definition offers: `weighted_sum`, used for a\nselection without ranks, and `lexicographic`, used for one with ranks. A\nserver that does not list `lexicographic` refuses ranks with\n`UNSUPPORTED_SELECTION`.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CombinedObjectiveForm"
+          }
+        },
+        "certificateKinds": {
+          "description": "The certificate kinds this server may return as a proof: Core's\n`conflict_set` when it returns conflict sets, and a vendor's kind only\nwhen an extension the capability declares carries it. Empty for a server\nthat returns only its solver's reports, `solver_reported`, which is not a\ncertificate and is always allowed. A server never returns a certificate\nof a kind it does not list.",
+          "uniqueItems": true,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CertificateKind"
+          }
+        },
+        "metrics": {
+          "description": "The server's own metrics. Results report every metric the Problem\nDefinition defines, so those are not listed here.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricDeclaration"
+          }
+        },
+        "openEnums": {
+          "description": "The values the server accepts for each open enum in the input.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpenEnum"
+          }
+        },
+        "vendorData": {
+          "description": "The server's own data in the input's vendor data slots: each key, where it\ngoes, its schema and which of the server's own objectives and constraints\nread it. Data under a key is read only when one of them is selected.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VendorDataDeclaration"
+          }
+        },
+        "selectionSchema": {
+          "description": "A standalone JSON Schema for the selections the server accepts, such as\n`minItems: 1` on `objectives` for a server that needs an objective.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "suggestedSelection": {
+          "$ref": "#/$defs/Selection",
+          "description": "A complete selection, in the form a request takes, that the client can\ncopy and send. Nothing is filled in from it: a request carries its own\nselection."
+        },
+        "solveParametersSchema": {
+          "description": "A standalone JSON Schema for `solveParameters`: settings that change how\nthe server searches, never what results mean.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "repeatable": {
+          "description": "Whether the same solve request, sent again, gets the same solution\nwhenever the search ends before its time limit.",
+          "type": "boolean"
+        },
+        "budget": {
+          "$ref": "#/$defs/BudgetBounds",
+          "description": "The time limits the server accepts; a budget outside them is an issue in the result."
+        },
+        "sizeLimits": {
+          "$ref": "#/$defs/SizeLimits",
+          "description": "The largest request and response the server handles on each network\nbinding it serves; a larger request is rejected."
+        },
+        "jobSupport": {
+          "$ref": "#/$defs/JobSupport",
+          "description": "Whether a solve request may run as a `SolveJob`: `forbidden` (answered\ndirectly only), `optional` (the client chooses) or `required` (jobs only).\nThe values follow MCP's `execution.taskSupport`."
+        },
+        "jobs": {
+          "description": "How the server keeps solve jobs; null when `jobSupport` is `forbidden`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limitations": {
+          "description": "Notes for people on what the server does not do or guarantee. No rule\ndepends on them: whatever a client acts on is a typed field.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "The extensions the server supports, with any settings in `value`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "budget",
+        "certificateKinds",
+        "combinedObjectiveForms",
+        "constraints",
+        "jobSupport",
+        "jobs",
+        "kind",
+        "limitations",
+        "metrics",
+        "objectives",
+        "openEnums",
+        "problemDefinition",
+        "problemDefinitions",
+        "protocolVersion",
+        "repeatable",
+        "selectionSchema",
+        "serverInfo",
+        "sizeLimits",
+        "solveParametersSchema",
+        "suggestedSelection",
+        "vendorData"
+      ]
+    },
+    "GetInputSchemaRequest": {
+      "description": "Asks which input this server needs for a selection.",
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "GetInputSchemaRequest"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/Reference",
+          "description": "The Problem Definition, as the server's capability names it."
+        },
+        "objectives": {
+          "description": "The objectives the client plans to select.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectiveSelection"
+          }
+        },
+        "constraints": {
+          "description": "The constraint instances the client plans to select.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintSelection"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "constraints",
+        "kind",
+        "objectives",
+        "problemDefinition",
+        "protocolVersion"
+      ]
+    },
+    "GetInputSchemaResult": {
+      "description": "The input this server needs for a selection, or why it does not accept the\nselection.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ValidGetInputSchemaResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidGetInputSchemaResult"
+        }
+      ]
+    },
+    "GetJobRequest": {
+      "description": "Looks up a solve job.",
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "GetJobRequest"
+        },
+        "jobId": {
+          "description": "The job, as the server named it.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "jobId",
+        "kind",
+        "protocolVersion"
+      ]
+    },
+    "HardAppliedConstraint": {
+      "description": "A hard constraint instance as the server applies it.",
+      "type": "object",
+      "properties": {
+        "hardness": {
+          "type": "string",
+          "const": "hard"
+        },
+        "weight": {
+          "description": "A hard instance has no weight.",
+          "type": "null"
+        },
+        "id": {
+          "description": "The constraint.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "instanceId": {
+          "description": "The instance's ID: the one the client gave, or the constraint's `id`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "Every parameter the Evaluator uses, with the value applied: what the\nclient sent, or the Problem Definition's default."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "hardness",
+        "id",
+        "instanceId",
+        "parameters",
+        "weight"
+      ]
+    },
+    "HardConstraintSelection": {
+      "description": "A hard constraint instance the client selects.",
+      "type": "object",
+      "properties": {
+        "hardness": {
+          "type": "string",
+          "const": "hard"
+        },
+        "id": {
+          "description": "The constraint, as the capability declares it.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "instanceId": {
+          "description": "Names this instance, unique within the selection. When absent, the\ninstance ID is the constraint's `id`, so only one instance of a constraint\ncan be left unnamed.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The constraint's parameters, such as a limit, in the form its `parametersSchema` gives."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "hardness",
+        "id"
+      ]
+    },
+    "Implementation": {
+      "description": "Software: a server, an implementation, a solver or an evaluator.\nRecorded for display, logs and reproducing a run; a client does not decide\ncompatibility from it.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The software's name.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "description": "The software's version; recorded, not used for compatibility.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "InfeasibilityProof": {
+      "description": "Why a result is `infeasible`: the solver's report, or a certificate of a named kind.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SolverReportedInfeasibility"
+        },
+        {
+          "$ref": "#/$defs/ConflictSetInfeasibility"
+        },
+        {
+          "$ref": "#/$defs/CheckedInfeasibility"
+        }
+      ]
+    },
+    "InfeasibleSolveResult": {
+      "description": "No feasible solution exists, as a proof states. It may carry the best plan\nthe server found: a plan that keeps every rule, whose constraint evaluations\nshow each hard instance it breaks.",
+      "type": "object",
+      "properties": {
+        "appliedSelection": {
+          "$ref": "#/$defs/AppliedSelection",
+          "description": "The selection the server applied, with the definition's parameter defaults filled in."
+        },
+        "issues": {
+          "description": "What is wrong with the request's input or selection, so that nothing was\nsolved. Empty unless the termination is `invalid_request`.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "status": {
+          "description": "`feasible`, `optimal`, `infeasible` or `unknown`.",
+          "type": "string",
+          "const": "infeasible"
+        },
+        "termination": {
+          "description": "Why the search stopped.",
+          "enum": [
+            "completed",
+            "search_exhausted"
+          ],
+          "type": "string"
+        },
+        "solution": {
+          "description": "The solution, in the form of the Problem Definition's solution schema, or as an extension the request used says; null for `infeasible` and `unknown` without a best plan.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "combinedObjective": {
+          "description": "The combined objective of the solution as returned, as the Problem Definition computes it; null without a solution, or when a selected objective's metric has no value for it.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "proof": {
+          "$ref": "#/$defs/InfeasibilityProof",
+          "description": "Why `optimal` or `infeasible` holds: the report of the solver named in `provenance`, or a certificate a named checker can check. Null for `feasible` and `unknown`."
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "SolveResult"
+        },
+        "solveId": {
+          "description": "The solve ID of the request.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "metrics": {
+          "description": "Every metric the Problem Definition defines, measured on the solution as\nreturned, and any of the server's own metrics. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "constraints": {
+          "description": "One evaluation per constraint instance in the applied selection. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintEvaluation"
+          }
+        },
+        "objectiveBound": {
+          "description": "The best bound the solver proved on the combined objective, if it proved\none: no solution has a lower combined objective, the one returned\nincluded. Under `lexicographic`, a list with one item per rank used,\npossibly only the first: item i is of the i-th rank used, in increasing\norder, and bounds it among the plans that equal the result's list on\nevery earlier item.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The software that produced the result, and the solve parameters it used."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "combinedObjective",
+        "constraints",
+        "issues",
+        "kind",
+        "metrics",
+        "objectiveBound",
+        "problemDefinition",
+        "proof",
+        "protocolVersion",
+        "provenance",
+        "solution",
+        "solveId",
+        "status",
+        "termination"
+      ]
+    },
+    "InputAddition": {
+      "description": "An optional input field a public part adds to its base's input.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "A JSON Pointer to the field within the base's input, such as\n`/coverage` or `/employees/-/hourlyCost`; `-` stands for every array item.\nIts parent is an object of the base's input schema.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "schema": {
+          "description": "The field's JSON Schema, with the vendor data slot on every object in it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "schema"
+      ]
+    },
+    "InputFieldDefinition": {
+      "description": "An input field and when it must be present: always (`required`), or not\nalways (`optional`), with what absence means and the selections that make\nit required.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "A JSON Pointer into the input; `-` stands for every array item. It\nreaches the field's schema through `properties` and `items` alone.",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitFromInput"
+            },
+            {
+              "$ref": "#/$defs/MoneyRate"
+            },
+            {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          ]
+        },
+        "presence": {
+          "description": "Whether every input has it, or only some: `required` exactly when the\ninput schema lists it in its object's `required`.",
+          "enum": [
+            "optional",
+            "required"
+          ],
+          "type": "string"
+        },
+        "requiredBy": {
+          "description": "For an optional field: the objectives, constraints or open enum values\nwhose selection makes it required.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredWhenSoft": {
+          "description": "For an optional field: the constraints that make it required only when\nselected soft, such as a visit's penalty for leaving it unassigned.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "whenAbsent": {
+          "description": "For an optional field: what absence means. No server substitutes its own default.",
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "whenEmpty": {
+          "description": "For an array or object field: what an empty value means; null when the schema forbids one.",
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "path",
+        "presence",
+        "requiredBy",
+        "requiredWhenSoft",
+        "unit",
+        "whenAbsent",
+        "whenEmpty"
+      ]
+    },
+    "InvalidEvaluateResult": {
+      "description": "Nothing is measured: the request's input or selection has issues, the\nsolution does not have the solution schema's shape, or it breaks a rule of\nthe Problem Definition. `issues` say where.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "description": "Whether the request is valid and its solution keeps every rule of the Problem Definition.",
+          "type": "boolean",
+          "const": false
+        },
+        "combinedObjective": {
+          "description": "The combined objective of the solution; null when it is not valid, or when a selected objective's metric has no value for it.",
+          "type": "null"
+        },
+        "metrics": {
+          "description": "Every metric the Problem Definition defines, measured on the solution. Empty when the solution is not valid.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "constraints": {
+          "description": "One evaluation per selected constraint instance. Empty when the solution is not valid.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintEvaluation"
+          }
+        },
+        "issues": {
+          "description": "Each problem found: in the input, the selection or the solution, or a broken rule, with the place. Empty when valid.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "EvaluateResult"
+        },
+        "solveId": {
+          "description": "The request's `solveId`; null when the request has none.",
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "appliedSelection": {
+          "description": "The selection the server applied, with the definition's parameter\ndefaults filled in; null when the request's input or selection has issues.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AppliedSelection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evaluator": {
+          "$ref": "#/$defs/Implementation",
+          "description": "The software that computed the evaluation."
+        },
+        "limitations": {
+          "description": "What the evaluation does not cover.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "combinedObjective",
+        "constraints",
+        "evaluator",
+        "issues",
+        "kind",
+        "limitations",
+        "metrics",
+        "problemDefinition",
+        "protocolVersion",
+        "solveId",
+        "valid"
+      ]
+    },
+    "InvalidGetInputSchemaResult": {
+      "description": "The server does not accept the selection: `issues` say where.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "description": "Whether the server accepts the selection.",
+          "type": "boolean",
+          "const": false
+        },
+        "appliedSelection": {
+          "description": "The selection the server will apply, with the definition's parameter defaults filled in; null when it does not accept it.",
+          "type": "null"
+        },
+        "inputSchema": {
+          "description": "A standalone JSON Schema for the input this server accepts for that selection: the Problem Definition's, with the fields the selection requires made required, and narrowed where the server accepts fewer values; null when it does not accept the selection.",
+          "type": "null"
+        },
+        "requiredFields": {
+          "description": "Each field the selection needs, with why and in which unit.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequiredField"
+          }
+        },
+        "recommendedFields": {
+          "description": "Fields worth sending, with what is used when they are left out.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecommendedField"
+          }
+        },
+        "issues": {
+          "description": "Why the server does not accept the selection. Empty when it does.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "GetInputSchemaResult"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "inputSchema",
+        "issues",
+        "kind",
+        "problemDefinition",
+        "protocolVersion",
+        "recommendedFields",
+        "requiredFields",
+        "valid"
+      ]
+    },
+    "InvalidRequestSolveResult": {
+      "description": "Nothing was solved, because the request's input or selection has issues:\nthe same issues validate reports.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "`feasible`, `optimal`, `infeasible` or `unknown`.",
+          "type": "string",
+          "const": "unknown"
+        },
+        "termination": {
+          "description": "Why the search stopped.",
+          "type": "string",
+          "const": "invalid_request"
+        },
+        "appliedSelection": {
+          "description": "The selection the server applied, with the definition's parameter defaults filled in; null when the request has issues.",
+          "type": "null"
+        },
+        "issues": {
+          "description": "What is wrong with the request's input or selection, so that nothing was\nsolved. Empty unless the termination is `invalid_request`.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "metrics": {
+          "description": "Every metric the Problem Definition defines, measured on the solution as\nreturned, and any of the server's own metrics. Empty without a solution.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "constraints": {
+          "description": "One evaluation per constraint instance in the applied selection. Empty without a solution.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintEvaluation"
+          }
+        },
+        "objectiveBound": {
+          "description": "The best bound the solver proved on the combined objective, if it proved one: no solution has a lower combined objective.",
+          "type": "null"
+        },
+        "solution": {
+          "description": "The solution, in the form of the Problem Definition's solution schema, or as an extension the request used says; null for `infeasible` and `unknown` without a best plan.",
+          "type": "null"
+        },
+        "combinedObjective": {
+          "description": "The combined objective of the solution as returned, as the Problem Definition computes it; null without a solution, or when a selected objective's metric has no value for it.",
+          "type": "null"
+        },
+        "proof": {
+          "description": "Why `optimal` or `infeasible` holds: the report of the solver named in `provenance`, or a certificate a named checker can check. Null for `feasible` and `unknown`.",
+          "type": "null"
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "SolveResult"
+        },
+        "solveId": {
+          "description": "The solve ID of the request.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The software that produced the result, and the solve parameters it used."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "combinedObjective",
+        "constraints",
+        "issues",
+        "kind",
+        "metrics",
+        "objectiveBound",
+        "problemDefinition",
+        "proof",
+        "protocolVersion",
+        "provenance",
+        "solution",
+        "solveId",
+        "status",
+        "termination"
+      ]
+    },
+    "InvalidValidateResult": {
+      "description": "The request is not valid; `issues` lists each problem.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "description": "Whether the request is valid.",
+          "type": "boolean",
+          "const": false
+        },
+        "issues": {
+          "description": "Each problem found. Empty when `valid` is true, and not empty when it is false.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "ValidateResult"
+        },
+        "solveId": {
+          "description": "The solve ID of the request.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "issues",
+        "kind",
+        "protocolVersion",
+        "solveId",
+        "valid"
+      ]
+    },
+    "Issue": {
+      "description": "A problem with a message, its input or a solution. Codes defined by Core\ninclude `INVALID_DATA` (the input or a solution does not have its schema's\nshape, or, in a failure, the message does not have Core's), `UNSUPPORTED_SELECTION` (the capability does not accept the selection,\nthe solve parameters or the time budget), `UNKNOWN_REFERENCE` (a value names something the input lacks),\n`MISSING_REQUIRED_DATA` (the selection needs data the input lacks),\n`DUPLICATE_ID` (two items that need distinct IDs share one: in the input,\none objective selected twice, or two constraint instances with one ID) and\n`RULE_BROKEN` (a solution breaks the definition rule named in `rule`); a\nProblem Definition may define more.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "An UPPER_SNAKE_CASE code: one Core defines, or one the Problem Definition defines.",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": "string"
+        },
+        "path": {
+          "description": "A JSON Pointer into the request to the field at fault, such as `/input/visits/2`.",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rule": {
+          "description": "The ID of the Problem Definition's rule that is broken, if any.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "path"
+      ]
+    },
+    "IssueCodeDefinition": {
+      "description": "An issue code the Problem Definition adds to Core's.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "An UPPER_SNAKE_CASE code.",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "type": "string"
+        },
+        "description": {
+          "description": "When the Evaluator reports it.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "description"
+      ]
+    },
+    "JobPolicy": {
+      "description": "How a server keeps solve jobs.",
+      "type": "object",
+      "properties": {
+        "access": {
+          "description": "Who can read or cancel a job: only the caller that created it (`caller`,\nwhen the binding identifies callers), or anyone who holds its job ID\n(`anyone_with_job_id`, when it does not; job IDs are then unguessable).",
+          "enum": [
+            "anyone_with_job_id",
+            "caller"
+          ],
+          "type": "string"
+        },
+        "retentionSeconds": {
+          "description": "How long the server keeps a job after it is done, in seconds, at least.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxUnfinishedPerCaller": {
+          "description": "The most unfinished jobs one caller may have; null for no limit. A job\nrequest beyond it gets `LIMIT_EXCEEDED`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "keptAcrossRestart": {
+          "description": "Whether unfinished jobs survive a restart of the server. When false, a job cut off by a restart ends `done` with a `Failure`.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "access",
+        "keptAcrossRestart",
+        "maxUnfinishedPerCaller",
+        "retentionSeconds"
+      ]
+    },
+    "JobSupport": {
+      "description": "Whether a solve request may run as a solve job.",
+      "enum": [
+        "forbidden",
+        "optional",
+        "required"
+      ],
+      "type": "string"
+    },
+    "JsonObject": {
+      "description": "A JSON object whose fields the Problem Definition or the server defines.",
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "LockFile": {
+      "description": "The lock a definition is assembled from: its file and the SHA-256 of its RFC 8785 form.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "const": "lock.json"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "path"
+      ]
+    },
+    "Message": {
+      "description": "Any Core message.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GetCapabilityRequest"
+        },
+        {
+          "$ref": "#/$defs/GetCapabilityResult"
+        },
+        {
+          "$ref": "#/$defs/GetInputSchemaRequest"
+        },
+        {
+          "$ref": "#/$defs/ValidGetInputSchemaResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidGetInputSchemaResult"
+        },
+        {
+          "$ref": "#/$defs/SolveRequest"
+        },
+        {
+          "$ref": "#/$defs/ValidateRequest"
+        },
+        {
+          "$ref": "#/$defs/EvaluateRequest"
+        },
+        {
+          "$ref": "#/$defs/ValidValidateResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidValidateResult"
+        },
+        {
+          "$ref": "#/$defs/FeasibleSolveResult"
+        },
+        {
+          "$ref": "#/$defs/OptimalSolveResult"
+        },
+        {
+          "$ref": "#/$defs/InfeasibleSolveResult"
+        },
+        {
+          "$ref": "#/$defs/UnknownSolveResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidRequestSolveResult"
+        },
+        {
+          "$ref": "#/$defs/ValidEvaluateResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidEvaluateResult"
+        },
+        {
+          "$ref": "#/$defs/Failure"
+        },
+        {
+          "$ref": "#/$defs/GetJobRequest"
+        },
+        {
+          "$ref": "#/$defs/CancelJobRequest"
+        },
+        {
+          "$ref": "#/$defs/PendingSolveJob"
+        },
+        {
+          "$ref": "#/$defs/DoneSolveJob"
+        },
+        {
+          "$ref": "#/$defs/Conformance"
+        }
+      ]
+    },
+    "Metric": {
+      "description": "A metric in a result: evaluated, or not evaluated with a reason.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EvaluatedMetric"
+        },
+        {
+          "$ref": "#/$defs/NotEvaluatedMetric"
+        }
+      ]
+    },
+    "MetricDeclaration": {
+      "description": "A metric of the server's own, which results may report beside the definition's metrics.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The metric's ID, under the server's prefix."
+        },
+        "definition": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "The metric's unit."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "definition",
+        "id",
+        "unit"
+      ]
+    },
+    "MetricDefinition": {
+      "description": "A number the Evaluator computes from an input, a solution and the metric's\nown parameters, never from which other objectives or constraints are selected.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "parametersSchema": {
+          "description": "A standalone JSON Schema for its parameters, with their defaults; absent when it has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "parameterFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParameterField"
+          }
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Tolerance",
+          "description": "How close a server's value must be to the Evaluator's; the definition's `tolerance` when absent."
+        },
+        "definedBy": {
+          "$ref": "#/$defs/PackageReference",
+          "description": "In a definition assembled from a lock: the base or the part that defines\nit, as a case's `package` names one, so that conformance judges it under\nthat name. Absent in a version published whole, and in a base's or a\npart's own document."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "id",
+        "unit"
+      ]
+    },
+    "ModuleFile": {
+      "description": "The program that implements a base's or a part's share of the Evaluator,\nby the module interface of its runtime, pinned by the SHA-256 of its bytes.",
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "description": "How the module runs: `python3-stdlib`, a Python 3 module that uses the\nstandard library only, with the interface Problem Definitions' \"Modules\"\nsection gives. Core's runtimes have plain names, and this is the only one\nof this protocol version; a runtime a vendor defines would have a name\nunder its prefix, as a part kind does. The field leaves room for others,\nand a tool refuses a runtime it does not know.",
+          "type": "string",
+          "const": "python3-stdlib"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "path",
+        "runtime"
+      ]
+    },
+    "MoneyRate": {
+      "description": "Money per unit of something else, such as won per day: a currency and a UCUM\nunit, kept apart as schema.org's `UnitPriceSpecification` does.",
+      "type": "object",
+      "properties": {
+        "currency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitFromInput"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "per": {
+          "$ref": "#/$defs/UnitCode",
+          "description": "A UCUM unit, such as `d`, `kg` or `365.d`. UCUM's `a` is 365.25 days and `mo` 30.4375 days."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "per"
+      ]
+    },
+    "NotEvaluatedConstraint": {
+      "description": "A constraint that was not evaluated. Null is never read as 0 or as satisfied.",
+      "type": "object",
+      "properties": {
+        "violation": {
+          "type": "null"
+        },
+        "penalty": {
+          "type": "null"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "instanceId": {
+          "description": "The instance evaluated, as in the applied selection.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instanceId",
+        "penalty",
+        "reason",
+        "unit",
+        "violation"
+      ]
+    },
+    "NotEvaluatedMetric": {
+      "description": "A metric that was not evaluated. Its value is null, never 0, and a reason is required.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "null"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "description": "A metric the Problem Definition defines, by its ID there; or the server's\nown metric, with a vendor-prefixed ID (a `VendorId`), which the\ncapability's `metrics` declares.",
+          "minLength": 1,
+          "pattern": "^([^/]+|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The metric's parameters, when it has any: those of the selected objective\nthat uses it, or the definition's defaults."
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "reason",
+        "unit",
+        "value"
+      ]
+    },
+    "ObjectiveDeclaration": {
+      "description": "An objective the server optimizes when it is selected. A number the server\nonly computes is a metric, not an objective.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The objective's ID: the Problem Definition's, or a `VendorId` for the server's own.",
+          "minLength": 1,
+          "pattern": "^([^/]+|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "direction": {
+          "description": "`minimize` or `maximize`.",
+          "enum": [
+            "maximize",
+            "minimize"
+          ],
+          "type": "string"
+        },
+        "parametersSchema": {
+          "description": "A standalone JSON Schema for the objective's parameters. It may accept fewer\nvalues than the Problem Definition, but its defaults are the definition's.\nOne that accepts only the empty object when it has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "definition": {
+          "description": "Only on the server's own objectives, whose IDs are vendor-prefixed.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit",
+          "description": "The objective's unit."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "id",
+        "parametersSchema",
+        "unit"
+      ]
+    },
+    "ObjectiveDefinition": {
+      "description": "An objective the Problem Definition defines: the metric it optimizes, its direction and its parameters.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "metric": {
+          "description": "The metric it optimizes.",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "maximize",
+            "minimize"
+          ],
+          "type": "string"
+        },
+        "parametersSchema": {
+          "description": "A standalone JSON Schema for its parameters, with their defaults: `scale`,\nwhich the combined objective divides the value by, and its metric's\nparameters, under the same names, which the metric is measured with. One\nthat accepts only the empty object when it has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "parameterFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParameterField"
+          }
+        },
+        "definedBy": {
+          "$ref": "#/$defs/PackageReference",
+          "description": "In a definition assembled from a lock: the objective part that defines\nit, as a case's `package` names one, so that conformance judges it under\nthat name. Absent in a version published whole."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "id",
+        "metric",
+        "parameterFields",
+        "parametersSchema"
+      ]
+    },
+    "ObjectivePackage": {
+      "description": "An objective part: one objective a client can select, the metric it\noptimizes and its direction, with the input it adds and, when it computes\nits own metric or checks something of its own, its module. Its value is\nalways its metric's.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "ObjectivePackage"
+        },
+        "id": {
+          "description": "A plain ID for a part its base's maintainers publish; a `VendorId` for\nanyone else's.",
+          "pattern": "^([a-z][a-z0-9_]*|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "base": {
+          "$ref": "#/$defs/BaseRange"
+        },
+        "metric": {
+          "description": "The metric it optimizes: the base's or its own.",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "maximize",
+            "minimize"
+          ],
+          "type": "string"
+        },
+        "parametersSchema": {
+          "description": "A standalone JSON Schema for its parameters, such as a scale, with their defaults.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "parameterFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParameterField"
+          }
+        },
+        "input": {
+          "$ref": "#/$defs/PartInput"
+        },
+        "inputFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputFieldDefinition"
+          }
+        },
+        "issueCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IssueCodeDefinition"
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricDefinition"
+          }
+        },
+        "module": {
+          "description": "Null when the base computes its metric and it checks nothing of its own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModuleFile"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cases": {
+          "description": "The part's cases: each selects this objective and nothing else.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProblemDefinitionCase"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the document uses; `{}` or absent for none."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "cases",
+        "direction",
+        "id",
+        "input",
+        "inputFields",
+        "issueCodes",
+        "kind",
+        "metric",
+        "metrics",
+        "module",
+        "parameterFields",
+        "parametersSchema",
+        "version"
+      ]
+    },
+    "ObjectiveSelection": {
+      "description": "An objective the client selects, with its weight. Each objective ID appears\nat most once in a selection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The objective, as the capability declares it.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "weight": {
+          "description": "The objective's weight in the combined objective.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "rank": {
+          "description": "The objective's rank: a lower rank is compared first, and ranks need\nnot be consecutive. A selection that gives\nany objective or soft instance a rank is combined `lexicographic`, and\nthen every selected objective has a rank and a resolution and every soft\ninstance a rank; a selection without ranks is a `weighted_sum`.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "resolution": {
+          "description": "The step, in the unit of the objective's metric, by which its value is\ngrouped before ranks are compared: the bucket is floor(value / step),\nwith the step read as every number is, as the nearest double, so that\nvalues in one bucket tie; 0 compares exact values. Only with a rank.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The objective's parameters, such as a scale, in the form its\n`parametersSchema` gives."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "weight"
+      ]
+    },
+    "ObjectiveValue": {
+      "description": "The value of the combined objective: a number, or, under a ranked form such\nas `lexicographic`, a list with one item per rank used, item i for the i-th\ndistinct rank in increasing order (ranks 10 and 20 give two items),\ncompared item by item, first item first. Lower is better.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "OpenEnum": {
+      "description": "The values a server accepts for one open enum: a field whose known values\nthe Problem Definition lists, while servers may accept others.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "A JSON Pointer to the field in the input; `-` stands for every array item.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "values": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpenEnumValue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "values"
+      ]
+    },
+    "OpenEnumDefinition": {
+      "description": "An open enum: an input field whose known values the Problem Definition lists, while servers may accept others.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "A JSON Pointer to the field in the input.",
+          "type": "string"
+        },
+        "knownValues": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "description",
+              "value"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "knownValues"
+      ]
+    },
+    "OpenEnumValue": {
+      "description": "A value the server accepts for an open enum in the input.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The value.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "definition": {
+          "description": "Only for a value the Problem Definition does not list; such a value is\nvendor-prefixed.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ]
+    },
+    "OptimalSolveResult": {
+      "description": "A feasible solution that is optimal, as a proof states.",
+      "type": "object",
+      "properties": {
+        "appliedSelection": {
+          "$ref": "#/$defs/AppliedSelection",
+          "description": "The selection the server applied, with the definition's parameter defaults filled in."
+        },
+        "issues": {
+          "description": "What is wrong with the request's input or selection, so that nothing was\nsolved. Empty unless the termination is `invalid_request`.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "status": {
+          "description": "`feasible`, `optimal`, `infeasible` or `unknown`.",
+          "type": "string",
+          "const": "optimal"
+        },
+        "termination": {
+          "description": "Why the search stopped.",
+          "enum": [
+            "completed",
+            "search_exhausted"
+          ],
+          "type": "string"
+        },
+        "solution": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The solution, in the form of the Problem Definition's solution schema, or as an extension the request used says; null for `infeasible` and `unknown` without a best plan."
+        },
+        "combinedObjective": {
+          "$ref": "#/$defs/ObjectiveValue",
+          "description": "The combined objective of the solution as returned, as the Problem Definition computes it: never null, since a solution whose combined objective is null cannot be shown optimal."
+        },
+        "proof": {
+          "$ref": "#/$defs/OptimalityProof",
+          "description": "Why `optimal` or `infeasible` holds: the report of the solver named in `provenance`, or a certificate a named checker can check. Null for `feasible` and `unknown`."
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "SolveResult"
+        },
+        "solveId": {
+          "description": "The solve ID of the request.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "metrics": {
+          "description": "Every metric the Problem Definition defines, measured on the solution as\nreturned, and any of the server's own metrics. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "constraints": {
+          "description": "One evaluation per constraint instance in the applied selection. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintEvaluation"
+          }
+        },
+        "objectiveBound": {
+          "description": "The best bound the solver proved on the combined objective, if it proved\none: no solution has a lower combined objective, the one returned\nincluded. Under `lexicographic`, a list with one item per rank used,\npossibly only the first: item i is of the i-th rank used, in increasing\norder, and bounds it among the plans that equal the result's list on\nevery earlier item.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The software that produced the result, and the solve parameters it used."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "combinedObjective",
+        "constraints",
+        "issues",
+        "kind",
+        "metrics",
+        "objectiveBound",
+        "problemDefinition",
+        "proof",
+        "protocolVersion",
+        "provenance",
+        "solution",
+        "solveId",
+        "status",
+        "termination"
+      ]
+    },
+    "OptimalityProof": {
+      "description": "Why a result is `optimal`: the solver's report, or a certificate of a named kind.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SolverReportedOptimality"
+        },
+        {
+          "$ref": "#/$defs/CheckedOptimality"
+        }
+      ]
+    },
+    "OtherPartPin": {
+      "description": "A part of a kind Core does not define. Every pinned part is part of the\ndefinition, so a tool that does not know the kind refuses the lock.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The part's kind, under its author's prefix."
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "id",
+        "kind",
+        "version"
+      ]
+    },
+    "OutsideDefinition": {
+      "description": "What a checked server offers beyond a Problem Definition. It is listed so a\nreader sees it; it changes no check's outcome.",
+      "type": "object",
+      "properties": {
+        "problemDefinition": {
+          "$ref": "#/$defs/Reference",
+          "description": "The Problem Definition the server goes beyond."
+        },
+        "declaredByServer": {
+          "description": "The server's own objectives, constraints and metrics: declared by the\nserver, not checked against the definition.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServerDeclaredItem"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "declaredByServer",
+        "problemDefinition"
+      ]
+    },
+    "PackageCaseExpectation": {
+      "description": "What a base's or a part's case expects: the response's fields that belong\nto that base or part. The combined objective is left out, since it depends\non what else is selected, and so are the metrics of other parts; a lock's\ncombination cases assert it.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "metrics": {
+          "description": "The metrics the base or part defines; for an objective part, also the\nmetric it optimizes, which conformance judges under the base or part\nthat defines it (`definedBy`). Empty when `valid` is false.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvaluatorMetric"
+          }
+        },
+        "constraints": {
+          "description": "One entry per constraint instance selected. Empty when `valid` is false.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvaluatorConstraint"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "infeasible": {
+          "$ref": "#/$defs/CaseInfeasibility",
+          "description": "Present when the case states that its input and selection admit no plan."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "constraints",
+        "issues",
+        "metrics",
+        "valid"
+      ]
+    },
+    "PackageCaseFile": {
+      "description": "One case of a base or a part: a request to the Evaluator that selects only\nthat part (for a base, no part), and what the response must hold for it.\nA lock's combination cases are `ProblemDefinitionCaseFile`s instead.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "PackageCaseFile"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "problem_definition_evaluation",
+            "problem_definition_input"
+          ],
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/EvaluatorRequest"
+        },
+        "expected": {
+          "$ref": "#/$defs/PackageCaseExpectation"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "expected",
+        "kind",
+        "layer",
+        "name",
+        "request",
+        "source"
+      ]
+    },
+    "PackageFile": {
+      "description": "A file in the definition package, by its path in the package.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "path"
+      ]
+    },
+    "PackagePin": {
+      "description": "A base or a part pinned by a lock: its ID, exact version, and the SHA-256\nof its document's RFC 8785 form. A part's `base` range says which base\nversions it is written for; the lock pins one exact version of each.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "id",
+        "version"
+      ]
+    },
+    "PackageReference": {
+      "description": "A base, a part or a lock, by kind, ID and exact version.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`base`, `constraint`, `objective`, `lock`, or a part kind under its\nauthor's prefix, a `VendorId`.",
+          "pattern": "^(base|constraint|objective|lock|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "version"
+      ]
+    },
+    "ParameterField": {
+      "description": "A parameter of an objective, a metric or a constraint: its unit and what absence means.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The parameter's name in the parameters object.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitFromInput"
+            },
+            {
+              "$ref": "#/$defs/MoneyRate"
+            },
+            {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          ]
+        },
+        "whenAbsent": {
+          "description": "What absence means, when that is not a constant default in the schema, such as \"every vehicle\".",
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "name",
+        "unit",
+        "whenAbsent"
+      ]
+    },
+    "PartInput": {
+      "description": "What a part adds to its base's input and which of the base's fields it\nreads. A public part adds optional fields; a vendor part adds keys to the\nvendor data slots, under its own prefix. A part never adds a field every\ninput must have, and never names another part's field.",
+      "type": "object",
+      "properties": {
+        "fields": {
+          "description": "Optional fields the part adds. Empty for a vendor part.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputAddition"
+          }
+        },
+        "vendorData": {
+          "description": "Vendor data keys the part reads. Empty for a public part.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PartVendorData"
+          }
+        },
+        "requires": {
+          "description": "The base's optional input fields the part needs whenever it is selected,\nas JSON Pointers; the assembled definition lists the part in each field's\n`requiredBy`. A field the part adds itself is required by its own field\ndeclaration's `requiredBy`, not here.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiresWhenSoft": {
+          "description": "The base's optional input fields the part needs only when it is selected\nsoft; the assembled definition lists the part in each field's\n`requiredWhenSoft`. A field the part adds itself is declared so in its\nown field declaration.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fields",
+        "requires",
+        "requiresWhenSoft",
+        "vendorData"
+      ]
+    },
+    "PartVendorData": {
+      "description": "A key a vendor part reads from the vendor data slots of its base's input.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The key, under the part's own prefix."
+        },
+        "at": {
+          "description": "A JSON Pointer to the input objects whose `vendorData` slot carries the\nkey; `-` stands for every array item, and the empty string for the input\nitself.",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "schema": {
+          "description": "A standalone JSON Schema for the key's value. It applies only when the\npart is selected; otherwise the value is opaque vendor data.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "requiredWhenRead": {
+          "description": "Whether the key must be present at every object `at` names when the part is selected.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "definition",
+        "key",
+        "requiredWhenRead",
+        "schema"
+      ]
+    },
+    "PendingSolveJob": {
+      "description": "A solve job that has not finished. It carries no outcome yet.",
+      "type": "object",
+      "properties": {
+        "state": {
+          "description": "`queued`, `running` or `done`.",
+          "enum": [
+            "queued",
+            "running"
+          ],
+          "type": "string"
+        },
+        "outcome": {
+          "description": "How the solve ended, the `SolveResult` or `Failure` a direct answer would have been; null until the job is `done`.",
+          "type": "null"
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "SolveJob"
+        },
+        "jobId": {
+          "description": "Chosen by the server, unique among the jobs it keeps. Not a credential.\nSeparate from `solveId`, which the client chooses and may be guessable.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "solveId": {
+          "description": "The solve the job runs, as named by the client. Sending the same solve\nagain returns this job.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "cancelRequested": {
+          "description": "Whether the client has asked to cancel the job.",
+          "type": "boolean"
+        },
+        "createdAt": {
+          "description": "When the server created the job (RFC 3339).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "updatedAt": {
+          "description": "When the job last changed (RFC 3339).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "expiresAt": {
+          "description": "Until when the server keeps the job and its outcome (RFC 3339).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cancelRequested",
+        "createdAt",
+        "expiresAt",
+        "jobId",
+        "kind",
+        "outcome",
+        "protocolVersion",
+        "solveId",
+        "state",
+        "updatedAt"
+      ]
+    },
+    "ProblemDefinition": {
+      "description": "A Problem Definition: what one problem means, as `definition.json` in its\npackage. Its reference Evaluator is the definition; the text only explains\nit. A definition with a lock is assembled from it: `definition.json`, the\nEvaluator and the cases are built from the base and parts the lock pins,\nand published beside the lock. `definition.json` pins every other file of\nthe package by the SHA-256 of its bytes.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "ProblemDefinition"
+        },
+        "id": {
+          "description": "A plain ID for a definition published with the specification;\na `VendorId` for any other.",
+          "pattern": "^([a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "lock": {
+          "$ref": "#/$defs/LockFile",
+          "description": "The lock the definition is assembled from, beside `definition.json`, and\nits digest, the definition's identity. Absent only for a version\npublished whole before the first release."
+        },
+        "inputSchema": {
+          "$ref": "#/$defs/JsonObject"
+        },
+        "solutionSchema": {
+          "$ref": "#/$defs/JsonObject"
+        },
+        "inputFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InputFieldDefinition"
+          }
+        },
+        "solutionFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SolutionFieldDefinition"
+          }
+        },
+        "issueCodes": {
+          "description": "Issue codes the Evaluator may report beyond Core's.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IssueCodeDefinition"
+          }
+        },
+        "rules": {
+          "description": "Rules the definition always holds: validity rules and rules input data brings.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DefinitionRule"
+          }
+        },
+        "metrics": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricDefinition"
+          }
+        },
+        "objectives": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectiveDefinition"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintDefinition"
+          }
+        },
+        "combinedObjective": {
+          "$ref": "#/$defs/CombinedObjectiveDefinition",
+          "description": "The combined objective of a selection without ranks."
+        },
+        "combinedObjectiveForms": {
+          "description": "For a definition assembled from a lock: every combined objective form it\noffers, Core's `weighted_sum` and `lexicographic`; a selection with ranks\nis combined `lexicographic`. Absent for a version published whole, which\noffers `combinedObjective` only.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CombinedObjectiveDefinition"
+          }
+        },
+        "vendorData": {
+          "description": "For a definition assembled from a lock: the vendor data keys its pinned\nvendor parts read. A key's schema applies only when one of its readers is\nselected, so it is not part of `inputSchema`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VendorDataDeclaration"
+          }
+        },
+        "openEnums": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OpenEnumDefinition"
+          }
+        },
+        "evaluator": {
+          "$ref": "#/$defs/EvaluatorFile"
+        },
+        "cases": {
+          "description": "Input cases (valid and invalid) and evaluation cases with expected results.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProblemDefinitionCase"
+          }
+        },
+        "tolerance": {
+          "$ref": "#/$defs/Tolerance",
+          "description": "How close a server's number must be to the Evaluator's, unless a metric gives its own."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "combinedObjective",
+        "constraints",
+        "evaluator",
+        "id",
+        "inputFields",
+        "inputSchema",
+        "issueCodes",
+        "kind",
+        "metrics",
+        "objectives",
+        "openEnums",
+        "rules",
+        "solutionFields",
+        "solutionSchema",
+        "title",
+        "tolerance",
+        "version"
+      ]
+    },
+    "ProblemDefinitionCase": {
+      "description": "A file of cases in a Problem Definition package, with the conformance layer it tests.",
+      "type": "object",
+      "properties": {
+        "layer": {
+          "enum": [
+            "problem_definition_evaluation",
+            "problem_definition_input"
+          ],
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "layer",
+        "path"
+      ]
+    },
+    "ProblemDefinitionCaseExpectation": {
+      "description": "What a case expects: the response the Evaluator must give, and, for a case\nwhose input and selection admit no plan, that statement.",
+      "type": "object",
+      "properties": {
+        "infeasible": {
+          "$ref": "#/$defs/CaseInfeasibility",
+          "description": "Present when the case states that its input and selection admit no plan.\nIt is not part of the Evaluator's response, which is compared without it."
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "combinedObjective": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvaluatorMetric"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvaluatorConstraint"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "combinedObjective",
+        "constraints",
+        "issues",
+        "metrics",
+        "valid"
+      ]
+    },
+    "ProblemDefinitionCaseFile": {
+      "description": "One case, as a file in the package: a request to the Evaluator and what it\nmust answer. Input cases have no solution and test validity; their input may\nbreak the input schema, and the expected issues then say where. Evaluation\ncases have a solution and test every number, within the definition's\ntolerances.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "ProblemDefinitionCaseFile"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "layer": {
+          "enum": [
+            "problem_definition_evaluation",
+            "problem_definition_input"
+          ],
+          "type": "string"
+        },
+        "source": {
+          "description": "Where the case comes from, such as a server's test fixture.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "package": {
+          "$ref": "#/$defs/PackageReference",
+          "description": "For a definition assembled from a lock: the base or part the case belongs\nto, or the lock for a combination case, so that a conformance report can\nsay which one a server fails."
+        },
+        "request": {
+          "$ref": "#/$defs/EvaluatorRequest"
+        },
+        "expected": {
+          "$ref": "#/$defs/ProblemDefinitionCaseExpectation",
+          "description": "Issues are compared by `code`, `path` and `rule`, not by message."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "expected",
+        "kind",
+        "layer",
+        "name",
+        "request",
+        "source"
+      ]
+    },
+    "ProblemDefinitionLock": {
+      "description": "A Problem Definition's lock: the assembler, the base and the parts it\nincludes, each pinned by ID, exact version and digest, and the combination\ncases that select several parts together. The SHA-256 of its RFC 8785 form\nis the definition's digest, its identity, and it pins everything the\ndefinition means. The definition's package is assembled from it, as npm's\n`package-lock.json`, Cargo's `Cargo.lock` and Go's `go.sum` fix the exact\ndependencies a build uses.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "ProblemDefinitionLock"
+        },
+        "id": {
+          "description": "The definition's ID: plain for one published with the specification,\na `VendorId` for any other.",
+          "pattern": "^([a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*|[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?)$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "assembler": {
+          "$ref": "#/$defs/Assembler",
+          "description": "The program that assembles the package, which the assembled Evaluator also runs."
+        },
+        "base": {
+          "$ref": "#/$defs/PackagePin"
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PackagePin"
+          }
+        },
+        "objectives": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PackagePin"
+          }
+        },
+        "parts": {
+          "description": "Parts of kinds Core does not define; a tool that does not know a kind refuses the lock.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OtherPartPin"
+          }
+        },
+        "cases": {
+          "description": "The combination cases, files beside the lock, each pinned by the SHA-256\nof its bytes: requests that select several parts together, with the whole\nresponse the Evaluator must give, the combined objective included. In a\nlock that pins two parts or more, every part appears in at least one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProblemDefinitionCase"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the document uses; `{}` or absent for none."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "assembler",
+        "base",
+        "cases",
+        "constraints",
+        "id",
+        "kind",
+        "objectives",
+        "parts",
+        "title",
+        "version"
+      ]
+    },
+    "ProblemDefinitionVersion": {
+      "description": "One exact version of a Problem Definition that a server serves or applied:\nits ID, version and digest, which is its identity.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The Problem Definition's ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "description": "The exact version.",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest",
+          "description": "The definition's digest: the SHA-256 of its lock's RFC 8785 form; for a\nversion published whole before the first release, without a lock, of its\n`definition.json` exactly as published."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "id",
+        "version"
+      ]
+    },
+    "ProtocolVersion": {
+      "description": "The protocol version: how to read every message. It is the date of the\nprotocol's last breaking change, as MCP's is; compatible additions keep it.",
+      "type": "string",
+      "const": "2026-12-31"
+    },
+    "Provenance": {
+      "description": "Which software produced a result, and how it was run.",
+      "type": "object",
+      "properties": {
+        "implementation": {
+          "$ref": "#/$defs/Implementation",
+          "description": "The OCP server software."
+        },
+        "solver": {
+          "$ref": "#/$defs/Implementation",
+          "description": "The solver the implementation used."
+        },
+        "solveId": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "solveParameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The solve parameters the server used, with its defaults filled in, and\nany fixed setting that can change the answer, such as a seed or a number\nof workers."
+        },
+        "limitations": {
+          "description": "What the result does not cover or guarantee.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "fingerprints": {
+          "$ref": "#/$defs/Fingerprints",
+          "description": "The digests of the input and the applied selection the result is about."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fingerprints",
+        "implementation",
+        "limitations",
+        "solveId",
+        "solveParameters",
+        "solver"
+      ]
+    },
+    "RecommendedField": {
+      "description": "A field worth sending for the selection, though it may be left out.",
+      "type": "object",
+      "properties": {
+        "default": {
+          "description": "The value used when the field is left out, as the Problem Definition\nstates; null when leaving it out turns off what it is for."
+        },
+        "path": {
+          "description": "A JSON Pointer into the request: an input field, such as\n`/input/visits/-/serviceDurationSeconds`, or a selection field, such as\n`/objectives/0/parameters/scale`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "description": "Null for a field without a unit, such as an identifier.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitFromInput"
+            },
+            {
+              "$ref": "#/$defs/MoneyRate"
+            },
+            {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "path",
+        "reason",
+        "unit"
+      ]
+    },
+    "Reference": {
+      "description": "A published definition with its own version: a Problem Definition or a\nconformance suite. `latest` is not allowed. A Problem Definition version is\nmatched ignoring its patch number (see Versioning); a conformance suite's\nexactly.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The identifier.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "description": "The exact version.",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "RequiredField": {
+      "description": "A field the selection needs.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "A JSON Pointer into the request: an input field, such as\n`/input/visits/-/serviceDurationSeconds`, or a selection field, such as\n`/objectives/0/parameters/scale`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "description": "Null for a field without a unit, such as an identifier.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitFromInput"
+            },
+            {
+              "$ref": "#/$defs/MoneyRate"
+            },
+            {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "reason",
+        "unit"
+      ]
+    },
+    "Selection": {
+      "description": "The objectives and constraints a client selects from what a capability\noffers. In requests these sit directly in the message; this type names them\nwhere one name is needed.",
+      "type": "object",
+      "properties": {
+        "objectives": {
+          "description": "Selected objectives, their weights and parameters. May be empty: the solve then only has to satisfy the constraints.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectiveSelection"
+          }
+        },
+        "constraints": {
+          "description": "Selected constraint instances, each hard or soft.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintSelection"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "constraints",
+        "objectives"
+      ]
+    },
+    "ServedProblemDefinition": {
+      "description": "The Problem Definition the server implements: its ID and version, its\nschemas and its lock, served by the server, and its digest. A receiver uses\nthem as given and does not fetch anything.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The Problem Definition's ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "description": "Its version.",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest",
+          "description": "The definition's digest: the SHA-256 of its lock's RFC 8785 form; for a\nversion published whole before the first release, without a lock, of its\n`definition.json` exactly as published."
+        },
+        "lock": {
+          "description": "The definition's lock: the assembler, the base and the parts it pins,\neach by version and digest, and its combination cases. Null only for a\nversion published whole before the first release, without a lock; every other version\nis built from one.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProblemDefinitionLock"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputSchema": {
+          "description": "The definition's input schema, as it is.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "solutionSchema": {
+          "description": "The definition's solution schema, as it is.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "id",
+        "inputSchema",
+        "lock",
+        "solutionSchema",
+        "version"
+      ]
+    },
+    "ServedProblemDefinitionVersion": {
+      "description": "A Problem Definition version a server serves, as its capability lists it:\nits ID, version and digest, and its lock, so that a client can build any\nlisted version, not only the one the capability describes, from its lock\nand the base, part and assembler the lock pins, which are published\nwherever the definition is, beside its package, and fetched by their\ndigests.",
+      "type": "object",
+      "properties": {
+        "lock": {
+          "description": "The definition's lock, as `problemDefinition.lock` gives it for the\nversion described. Null only for a version published whole before the first release.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProblemDefinitionLock"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "The Problem Definition's ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "description": "The exact version.",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest",
+          "description": "The definition's digest: the SHA-256 of its lock's RFC 8785 form; for a\nversion published whole before the first release, without a lock, of its\n`definition.json` exactly as published."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "id",
+        "lock",
+        "version"
+      ]
+    },
+    "ServerDeclaredItem": {
+      "description": "An objective, constraint, metric or vendor data key of the server's own, as its capability declares it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What the capability declares it as.",
+          "enum": [
+            "constraint",
+            "metric",
+            "objective",
+            "vendorData"
+          ],
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/VendorId",
+          "description": "Its ID, under the server's prefix."
+        },
+        "definition": {
+          "description": "Its meaning, as the server words it; null when the capability gives none.",
+          "type": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "definition",
+        "id",
+        "kind"
+      ]
+    },
+    "SizeLimits": {
+      "description": "The largest request and response a server handles on each network binding\nit serves. A server lists every network binding it serves.",
+      "type": "object",
+      "properties": {
+        "http": {
+          "$ref": "#/$defs/BindingSizeLimits",
+          "description": "Over the HTTP binding: the request and response bodies."
+        },
+        "mcp": {
+          "$ref": "#/$defs/BindingSizeLimits",
+          "description": "Over the MCP binding: the tool call's arguments and its structured content."
+        }
+      },
+      "additionalProperties": false
+    },
+    "SoftAppliedConstraint": {
+      "description": "A soft constraint instance as the server applies it, with its weight.",
+      "type": "object",
+      "properties": {
+        "hardness": {
+          "type": "string",
+          "const": "soft"
+        },
+        "weight": {
+          "description": "The weight applied to its penalty.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "rank": {
+          "description": "The rank applied; present only in a ranked selection, combined `lexicographic`.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "description": "The constraint.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "instanceId": {
+          "description": "The instance's ID: the one the client gave, or the constraint's `id`.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "Every parameter the Evaluator uses, with the value applied: what the\nclient sent, or the Problem Definition's default."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "hardness",
+        "id",
+        "instanceId",
+        "parameters",
+        "weight"
+      ]
+    },
+    "SoftConstraintSelection": {
+      "description": "A soft constraint instance the client selects, with its weight.",
+      "type": "object",
+      "properties": {
+        "hardness": {
+          "type": "string",
+          "const": "soft"
+        },
+        "weight": {
+          "description": "The weight of its penalty in the combined objective. For a constraint the\ncapability does not declare `weighted`, the one value its\n`selectionSchema` accepts.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "rank": {
+          "description": "The rank its penalty counts in: a lower rank is compared first. A selection\nthat gives any objective or soft instance a rank is combined\n`lexicographic`, and then every soft instance has one; a hard instance\nnever has a rank.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "description": "The constraint, as the capability declares it.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "instanceId": {
+          "description": "Names this instance, unique within the selection. When absent, the\ninstance ID is the constraint's `id`, so only one instance of a constraint\ncan be left unnamed.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "parameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The constraint's parameters, such as a limit, in the form its `parametersSchema` gives."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "hardness",
+        "id",
+        "weight"
+      ]
+    },
+    "SolutionFieldDefinition": {
+      "description": "A field of the solution: a decision, with its unit.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "A JSON Pointer into the solution; `-` stands for every array item.",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnitFromInput"
+            },
+            {
+              "$ref": "#/$defs/MoneyRate"
+            },
+            {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "path",
+        "unit"
+      ]
+    },
+    "SolveJob": {
+      "description": "A solve that the server runs in the background and keeps until `expiresAt`.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PendingSolveJob"
+        },
+        {
+          "$ref": "#/$defs/DoneSolveJob"
+        }
+      ]
+    },
+    "SolveRequest": {
+      "description": "One problem to solve.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "SolveRequest"
+        },
+        "solveId": {
+          "description": "Chosen by the client; names this one solve. A solve ID always stands for\nthe same request: a re-run is a new solve with a new ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "solveParameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "Settings for the server's search, in the form its `solveParametersSchema` gives; `{}` for none."
+        },
+        "budget": {
+          "$ref": "#/$defs/Budget",
+          "description": "The requested upper limit on the server's search."
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/Reference",
+          "description": "The Problem Definition, as the server's capability names it. The input follows it."
+        },
+        "input": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The problem's data, in the form the Problem Definition's input schema gives."
+        },
+        "objectives": {
+          "description": "The selected objectives, each with its weight and parameters. May be empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectiveSelection"
+          }
+        },
+        "constraints": {
+          "description": "The selected constraint instances, each hard or soft.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintSelection"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "budget",
+        "constraints",
+        "input",
+        "kind",
+        "objectives",
+        "problemDefinition",
+        "protocolVersion",
+        "solveId",
+        "solveParameters"
+      ]
+    },
+    "SolveResult": {
+      "description": "The outcome of solving a request.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FeasibleSolveResult"
+        },
+        {
+          "$ref": "#/$defs/OptimalSolveResult"
+        },
+        {
+          "$ref": "#/$defs/InfeasibleSolveResult"
+        },
+        {
+          "$ref": "#/$defs/UnknownSolveResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidRequestSolveResult"
+        }
+      ]
+    },
+    "SolverReportedInfeasibility": {
+      "description": "Infeasibility as the solver reports it: the solver's word, named in `provenance`.",
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "const": "infeasible"
+        },
+        "kind": {
+          "type": "string",
+          "const": "solver_reported"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "claim",
+        "kind"
+      ]
+    },
+    "SolverReportedOptimality": {
+      "description": "Optimality as the solver reports it: the solver's word, within its gap\ntolerance, as `OPTIMAL` means in CP-SAT, Gurobi or HiGHS. The solver is named\nin `provenance`. Both values are of the combined objective, which is\nminimized: `objective` equals the result's `combinedObjective`, `bound` is\nnot above `objective`, and `objective` minus `bound` is within a gap\ntolerance, each within the agreement tolerance and, under `lexicographic`,\nrank by rank.",
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "const": "optimal"
+        },
+        "kind": {
+          "type": "string",
+          "const": "solver_reported"
+        },
+        "objective": {
+          "$ref": "#/$defs/ObjectiveValue"
+        },
+        "bound": {
+          "$ref": "#/$defs/ObjectiveValue",
+          "description": "The best bound the solver proved: no solution has a lower combined objective."
+        },
+        "relativeGapTolerance": {
+          "description": "The relative gap between objective and bound at which the solver stops\nand reports optimal; 0 when it requires them equal.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "absoluteGapTolerance": {
+          "description": "The absolute gap at which the solver also reports optimal, such as\nCP-SAT's `absolute_gap_limit`; 0 when it requires them equal.",
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "absoluteGapTolerance",
+        "bound",
+        "claim",
+        "kind",
+        "objective",
+        "relativeGapTolerance"
+      ]
+    },
+    "Termination": {
+      "description": "Why the search stopped. `search_limit`: a limit other than the time budget,\nsuch as iterations, nodes, solutions found or no improvement, set by a solve\nparameter or the server; its value is in `provenance.solveParameters`.",
+      "enum": [
+        "cancelled",
+        "completed",
+        "search_exhausted",
+        "search_limit",
+        "time_limit"
+      ],
+      "type": "string"
+    },
+    "Text": {
+      "description": "Text for people to read, never parsed.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "TimeWindow": {
+      "description": "A half-open interval [start, end) of time (RFC 3339 date-times).",
+      "type": "object",
+      "properties": {
+        "start": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "end",
+        "start"
+      ]
+    },
+    "Tolerance": {
+      "description": "How close two numbers must be: within `absolute`, or within `relative` of the larger.",
+      "type": "object",
+      "properties": {
+        "relative": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "absolute": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "absolute",
+        "relative"
+      ]
+    },
+    "Unit": {
+      "description": "A unit: a code, a unit the input states, or a money rate.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UnitFromInput"
+        },
+        {
+          "$ref": "#/$defs/MoneyRate"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "UnitCode": {
+      "description": "A unit code: a UCUM code, case-sensitive, such as `m`, `kg`, `h` or `1` for a\ncount, a ratio or a coefficient; or, for money, an ISO 4217 currency code such\nas `KRW`.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "UnitFromInput": {
+      "description": "A unit the client states in the input: a JSON Pointer to the input field\nthat holds a unit code, such as `/currency`. When that field is optional,\nits `whenAbsent` in the definition says what the unit is without it.",
+      "type": "object",
+      "properties": {
+        "fromInput": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fromInput"
+      ]
+    },
+    "UnknownSolveResult": {
+      "description": "Neither a feasible solution nor impossibility was established. It may carry\nthe best plan the server found: a plan that keeps every rule, whose\nconstraint evaluations show each hard instance it breaks.",
+      "type": "object",
+      "properties": {
+        "appliedSelection": {
+          "$ref": "#/$defs/AppliedSelection",
+          "description": "The selection the server applied, with the definition's parameter defaults filled in."
+        },
+        "issues": {
+          "description": "What is wrong with the request's input or selection, so that nothing was\nsolved. Empty unless the termination is `invalid_request`.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "status": {
+          "description": "`feasible`, `optimal`, `infeasible` or `unknown`.",
+          "type": "string",
+          "const": "unknown"
+        },
+        "termination": {
+          "$ref": "#/$defs/Termination",
+          "description": "Why the search stopped."
+        },
+        "solution": {
+          "description": "The solution, in the form of the Problem Definition's solution schema, or as an extension the request used says; null for `infeasible` and `unknown` without a best plan.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "combinedObjective": {
+          "description": "The combined objective of the solution as returned, as the Problem Definition computes it; null without a solution, or when a selected objective's metric has no value for it.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "proof": {
+          "description": "Why `optimal` or `infeasible` holds: the report of the solver named in `provenance`, or a certificate a named checker can check. Null for `feasible` and `unknown`.",
+          "type": "null"
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "SolveResult"
+        },
+        "solveId": {
+          "description": "The solve ID of the request.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "metrics": {
+          "description": "Every metric the Problem Definition defines, measured on the solution as\nreturned, and any of the server's own metrics. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "constraints": {
+          "description": "One evaluation per constraint instance in the applied selection. Empty without a solution.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintEvaluation"
+          }
+        },
+        "objectiveBound": {
+          "description": "The best bound the solver proved on the combined objective, if it proved\none: no solution has a lower combined objective, the one returned\nincluded. Under `lexicographic`, a list with one item per rank used,\npossibly only the first: item i is of the i-th rank used, in increasing\norder, and bounds it among the plans that equal the result's list on\nevery earlier item.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance",
+          "description": "The software that produced the result, and the solve parameters it used."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "combinedObjective",
+        "constraints",
+        "issues",
+        "kind",
+        "metrics",
+        "objectiveBound",
+        "problemDefinition",
+        "proof",
+        "protocolVersion",
+        "provenance",
+        "solution",
+        "solveId",
+        "status",
+        "termination"
+      ]
+    },
+    "ValidEvaluateResult": {
+      "description": "The solution is valid: measured against the selection. Broken hard\nconstraints are reported as violations; they do not make it invalid.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "description": "Whether the request is valid and its solution keeps every rule of the Problem Definition.",
+          "type": "boolean",
+          "const": true
+        },
+        "appliedSelection": {
+          "$ref": "#/$defs/AppliedSelection",
+          "description": "The selection the server applied, with the definition's parameter defaults filled in."
+        },
+        "combinedObjective": {
+          "description": "The combined objective of the solution; null when it is not valid, or when a selected objective's metric has no value for it.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            {
+              "type": [
+                "null",
+                "number"
+              ]
+            }
+          ]
+        },
+        "metrics": {
+          "description": "Every metric the Problem Definition defines, measured on the solution. Empty when the solution is not valid.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          }
+        },
+        "constraints": {
+          "description": "One evaluation per selected constraint instance. Empty when the solution is not valid.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintEvaluation"
+          }
+        },
+        "issues": {
+          "description": "Each problem found: in the input, the selection or the solution, or a broken rule, with the place. Empty when valid.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "EvaluateResult"
+        },
+        "solveId": {
+          "description": "The request's `solveId`; null when the request has none.",
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "evaluator": {
+          "$ref": "#/$defs/Implementation",
+          "description": "The software that computed the evaluation."
+        },
+        "limitations": {
+          "description": "What the evaluation does not cover.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "combinedObjective",
+        "constraints",
+        "evaluator",
+        "issues",
+        "kind",
+        "limitations",
+        "metrics",
+        "problemDefinition",
+        "protocolVersion",
+        "solveId",
+        "valid"
+      ]
+    },
+    "ValidGetInputSchemaResult": {
+      "description": "The server accepts the selection and states the input it needs.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "description": "Whether the server accepts the selection.",
+          "type": "boolean",
+          "const": true
+        },
+        "appliedSelection": {
+          "$ref": "#/$defs/AppliedSelection",
+          "description": "The selection the server will apply, with the definition's parameter defaults filled in; null when it does not accept it."
+        },
+        "inputSchema": {
+          "description": "A standalone JSON Schema for the input this server accepts for that selection: the Problem Definition's, with the fields the selection requires made required, and narrowed where the server accepts fewer values; null when it does not accept the selection.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "requiredFields": {
+          "description": "Each field the selection needs, with why and in which unit.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequiredField"
+          }
+        },
+        "recommendedFields": {
+          "description": "Fields worth sending, with what is used when they are left out.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecommendedField"
+          }
+        },
+        "issues": {
+          "description": "Why the server does not accept the selection. Empty when it does.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "GetInputSchemaResult"
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/ProblemDefinitionVersion",
+          "description": "The Problem Definition version the server applied, with its digest: the served version that matches the request's."
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appliedSelection",
+        "inputSchema",
+        "issues",
+        "kind",
+        "problemDefinition",
+        "protocolVersion",
+        "recommendedFields",
+        "requiredFields",
+        "valid"
+      ]
+    },
+    "ValidValidateResult": {
+      "description": "The request is valid. Nothing was solved.",
+      "type": "object",
+      "properties": {
+        "valid": {
+          "description": "Whether the request is valid.",
+          "type": "boolean",
+          "const": true
+        },
+        "issues": {
+          "description": "Each problem found. Empty when `valid` is true, and not empty when it is false.",
+          "maxItems": 0,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "kind": {
+          "type": "string",
+          "const": "ValidateResult"
+        },
+        "solveId": {
+          "description": "The solve ID of the request.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "issues",
+        "kind",
+        "protocolVersion",
+        "solveId",
+        "valid"
+      ]
+    },
+    "ValidateRequest": {
+      "description": "A solve request to check without solving it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "ValidateRequest"
+        },
+        "solveId": {
+          "description": "Chosen by the client; names this one solve. A solve ID always stands for\nthe same request: a re-run is a new solve with a new ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "solveParameters": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "Settings for the server's search, in the form its `solveParametersSchema` gives; `{}` for none."
+        },
+        "budget": {
+          "$ref": "#/$defs/Budget",
+          "description": "The requested upper limit on the server's search."
+        },
+        "protocolVersion": {
+          "$ref": "#/$defs/ProtocolVersion",
+          "description": "The protocol version, `2026-12-31`."
+        },
+        "problemDefinition": {
+          "$ref": "#/$defs/Reference",
+          "description": "The Problem Definition, as the server's capability names it. The input follows it."
+        },
+        "input": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "The problem's data, in the form the Problem Definition's input schema gives."
+        },
+        "objectives": {
+          "description": "The selected objectives, each with its weight and parameters. May be empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectiveSelection"
+          }
+        },
+        "constraints": {
+          "description": "The selected constraint instances, each hard or soft.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConstraintSelection"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/Extensions",
+          "description": "Extensions the message uses, each with its identifier and version."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "budget",
+        "constraints",
+        "input",
+        "kind",
+        "objectives",
+        "problemDefinition",
+        "protocolVersion",
+        "solveId",
+        "solveParameters"
+      ]
+    },
+    "ValidateResult": {
+      "description": "Whether a request is valid, without solving it.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ValidValidateResult"
+        },
+        {
+          "$ref": "#/$defs/InvalidValidateResult"
+        }
+      ]
+    },
+    "VendorData": {
+      "description": "The vendor data slot of an object in a Problem Definition's input: each\nkey is a `VendorId` and belongs to the server or vendor part that declares\nit. A key is read, and its schema applies, only when one of the objectives\nor constraints that read it is selected; otherwise it changes nothing.",
+      "propertyNames": {
+        "pattern": "^[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$"
+      },
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "VendorDataDeclaration": {
+      "description": "One key of data in the input's vendor data slots that a vendor's own\nobjectives and constraints read: in a capability, the server's own keys; in\na definition, the keys of its pinned vendor parts.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/VendorId",
+          "description": "The key, under its reader's prefix."
+        },
+        "at": {
+          "description": "A JSON Pointer to the input objects whose `vendorData` slot carries the\nkey; `-` stands for every array item, such as `/vehicles/-`, and the empty\nstring for the input itself.",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "schema": {
+          "description": "A standalone JSON Schema for the key's value. It applies only when one of\n`readBy` is selected; otherwise the value is opaque vendor data.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JsonObject"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "readBy": {
+          "description": "The objectives and constraints that read the key: in a capability, the\nserver's own; in a definition, the vendor part that declares it. Data\nunder the key changes nothing unless one of them is selected.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VendorId"
+          }
+        },
+        "requiredWhenRead": {
+          "description": "Whether the key must be present at every object `at` names when one of `readBy` is selected.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "definition",
+        "key",
+        "readBy",
+        "requiredWhenRead",
+        "schema"
+      ]
+    },
+    "VendorId": {
+      "description": "An identifier under its author's prefix, `{vendor-prefix}/{name}`: a\nreversed domain name the author controls, of lowercase labels that start\nwith a letter; a slash; and a name of letters, digits, `.`, `_` and `-` that\nstarts and ends with a letter or digit, such as `com.example/max-hours` or\n`com.example/max_hours_per_week`. Every vendor-prefixed identifier in OCP\nhas this one form: extensions, bases, parts and definitions of a vendor,\npart kinds, combined objective forms, checkers, certificate kinds, the\nassembler, vendor data keys, and a server's own objectives, constraints and\nmetrics.",
+      "pattern": "^[a-z]([a-z0-9-]*[a-z0-9])?(\\.[a-z]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$",
+      "type": "string"
+    },
+    "ViolationLocation": {
+      "description": "One place where a constraint is broken, and by how much.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "A JSON Pointer into `{input, solution}`, such as\n`/solution/routes/0/stops/3` or `/input/products/2`. A place that is\nabsent from the solution, such as a vehicle with no route, points at its\nitem in the input.",
+          "type": "string"
+        },
+        "amount": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "detail": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "Where within the item at `path`, when a pointer cannot say, such as the\ndate on which a coverage row is broken. Its form is the constraint's\n`locationDetailSchema`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "path"
+      ]
+    }
+  }
+}

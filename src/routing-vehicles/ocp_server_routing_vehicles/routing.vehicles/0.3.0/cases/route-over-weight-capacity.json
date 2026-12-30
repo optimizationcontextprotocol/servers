@@ -1,0 +1,243 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "route-over-weight-capacity",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for weight_capacity, selected soft with weight 0.5. Moved from routing.vehicles 0.2.0 case route-over-weight-capacity, with its selection and input cut to the constraint weight_capacity",
+  "package": {
+    "kind": "constraint",
+    "id": "weight_capacity",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "depot": "hub",
+      "currency": "EUR",
+      "vehicles": [
+        {
+          "id": "v1",
+          "capacity": {
+            "weight": 600
+          }
+        },
+        {
+          "id": "v2",
+          "capacity": {
+            "weight": 700
+          },
+          "skills": [
+            "refrigerated"
+          ]
+        }
+      ],
+      "visits": [
+        {
+          "id": "a",
+          "demand": {
+            "weight": 300
+          },
+          "serviceTime": 300,
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "b",
+          "demand": {
+            "weight": 200
+          },
+          "serviceTime": 300,
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "c",
+          "demand": {
+            "weight": 400
+          },
+          "serviceTime": 600,
+          "requiredSkills": [
+            "refrigerated"
+          ],
+          "unassignedPenalty": 80
+        },
+        {
+          "id": "d",
+          "demand": {
+            "weight": 250
+          },
+          "serviceTime": 300,
+          "preassignedVehicle": "v2",
+          "unassignedPenalty": 80
+        }
+      ],
+      "matrix": {
+        "nodes": [
+          "hub",
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "distances": [
+          [
+            0,
+            2000,
+            3000,
+            4000,
+            5000
+          ],
+          [
+            2000,
+            0,
+            1500,
+            3500,
+            4500
+          ],
+          [
+            3000,
+            1500,
+            0,
+            2500,
+            3500
+          ],
+          [
+            4000,
+            3500,
+            2500,
+            0,
+            1000
+          ],
+          [
+            5000,
+            4500,
+            3500,
+            1000,
+            0
+          ]
+        ],
+        "durations": [
+          [
+            0,
+            200,
+            300,
+            400,
+            500
+          ],
+          [
+            200,
+            0,
+            150,
+            350,
+            450
+          ],
+          [
+            300,
+            150,
+            0,
+            250,
+            350
+          ],
+          [
+            400,
+            350,
+            250,
+            0,
+            100
+          ],
+          [
+            500,
+            450,
+            350,
+            100,
+            0
+          ]
+        ]
+      }
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "weight_capacity",
+        "instanceId": "weight_capacity",
+        "hardness": "soft",
+        "weight": 0.5,
+        "parameters": {}
+      }
+    ],
+    "solution": {
+      "routes": [
+        {
+          "vehicle": "v1",
+          "departure": "2030-01-15T09:00:00Z",
+          "stops": [
+            {
+              "visit": "b",
+              "start": "2030-01-15T09:05:00Z"
+            }
+          ]
+        },
+        {
+          "vehicle": "v2",
+          "departure": "2030-01-15T08:50:00Z",
+          "stops": [
+            {
+              "visit": "c",
+              "start": "2030-01-15T09:00:00Z"
+            },
+            {
+              "visit": "d",
+              "start": "2030-01-15T09:11:40Z"
+            },
+            {
+              "visit": "a",
+              "start": "2030-01-15T09:24:10Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 125.0,
+    "metrics": [
+      {
+        "id": "total_distance",
+        "value": 17500,
+        "reason": null
+      },
+      {
+        "id": "total_duration",
+        "value": 3450,
+        "reason": null
+      },
+      {
+        "id": "vehicles_used",
+        "value": 2,
+        "reason": null
+      },
+      {
+        "id": "unassigned_visits",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "unassigned_penalty",
+        "value": 0,
+        "reason": null
+      }
+    ],
+    "constraints": [
+      {
+        "instanceId": "weight_capacity",
+        "violation": 250,
+        "penalty": 250,
+        "locations": [
+          {
+            "path": "/solution/routes/1",
+            "amount": 250
+          }
+        ],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "ranked-without-a-rank",
+  "layer": "problem_definition_input",
+  "source": "A check of the whole selection across parts: the objective has a rank, so the selection is ranked, and fill_rate, soft, has none. It is refused with UNSUPPORTED_SELECTION. It applies only to a server that lists lexicographic in its combinedObjectiveForms, and to such a server whatever input it accepts, since it expects only an issue of the selection.",
+  "package": {
+    "kind": "lock",
+    "id": "inventory.replenishment",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "storage_capacity": 10,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "unit_volume": 0.125,
+          "order_days": [
+            0,
+            2,
+            4
+          ],
+          "lost_sale_cost": 2
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3,
+          "unit_volume": 0.25,
+          "lost_sale_cost": 4
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_cost",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        },
+        "rank": 1,
+        "resolution": 10
+      }
+    ],
+    "constraints": [
+      {
+        "id": "fill_rate",
+        "instanceId": "fill_rate",
+        "hardness": "soft",
+        "weight": 1,
+        "parameters": {
+          "minimum": 0.95
+        }
+      },
+      {
+        "id": "days_of_stock",
+        "instanceId": "days_of_stock",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "minimum_days": 0.5
+        }
+      }
+    ],
+    "solution": {
+      "orders": [
+        {
+          "product_id": "milk",
+          "quantities": [
+            22,
+            0,
+            22,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "product_id": "rice",
+          "quantities": [
+            15,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "UNSUPPORTED_SELECTION",
+        "path": "/constraints/0",
+        "message": "a ranked selection needs every soft instance's rank"
+      }
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "weeks-over-limit",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for the constraint max_shifts_per_week: two instances, each scoped, over two weeks. Moved from scheduling.shifts 0.2.0 case weeks-over-limit, with its selection and input cut to the constraint max_shifts_per_week",
+  "package": {
+    "kind": "constraint",
+    "id": "max_shifts_per_week",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-10"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1"
+        },
+        {
+          "id": "e2"
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [
+      {
+        "id": "max_shifts_per_week",
+        "instanceId": "full-time",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "shifts": 5,
+          "employees": [
+            "e1"
+          ]
+        }
+      },
+      {
+        "id": "max_shifts_per_week",
+        "instanceId": "part-time",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "shifts": 2,
+          "employees": [
+            "e2"
+          ]
+        }
+      }
+    ],
+    "solution": {
+      "schedule": [
+        {
+          "employee": "e1",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-05",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-06",
+              "shift": null
+            },
+            {
+              "date": "2027-03-07",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-08",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-09",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-10",
+              "shift": "early"
+            }
+          ]
+        },
+        {
+          "employee": "e2",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": null
+            },
+            {
+              "date": "2027-03-05",
+              "shift": null
+            },
+            {
+              "date": "2027-03-06",
+              "shift": null
+            },
+            {
+              "date": "2027-03-07",
+              "shift": null
+            },
+            {
+              "date": "2027-03-08",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-09",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-10",
+              "shift": "late"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 0.0,
+    "metrics": [
+      {
+        "id": "labor_cost",
+        "value": null,
+        "reason": "no hourly cost for e1, e2"
+      },
+      {
+        "id": "workload_spread",
+        "value": 24.0,
+        "reason": null
+      }
+    ],
+    "constraints": [
+      {
+        "instanceId": "full-time",
+        "violation": 1,
+        "penalty": null,
+        "locations": [
+          {
+            "path": "/solution/schedule/0",
+            "amount": 1,
+            "detail": {
+              "from": "2027-03-01",
+              "to": "2027-03-07"
+            }
+          }
+        ],
+        "reason": null
+      },
+      {
+        "instanceId": "part-time",
+        "violation": 2,
+        "penalty": null,
+        "locations": [
+          {
+            "path": "/solution/schedule/1",
+            "amount": 1,
+            "detail": {
+              "from": "2027-03-01",
+              "to": "2027-03-07"
+            }
+          },
+          {
+            "path": "/solution/schedule/1",
+            "amount": 1,
+            "detail": {
+              "from": "2027-03-08",
+              "to": "2027-03-10"
+            }
+          }
+        ],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

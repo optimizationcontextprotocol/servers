@@ -1,0 +1,119 @@
+{
+  "kind": "ProblemDefinitionLock",
+  "id": "inventory.replenishment",
+  "version": "0.3.0",
+  "title": "Replenishment planning with a deterministic daily demand forecast",
+  "assembler": {
+    "id": "io.optimizationcontextprotocol/assembler",
+    "version": "0.2.1",
+    "digest": {
+      "sha256": "c6836bead544af924be2ae8bad78695ac4d81c2daee9d0413189a93b01091c63"
+    }
+  },
+  "base": {
+    "id": "inventory.replenishment",
+    "version": "0.3.0",
+    "digest": {
+      "sha256": "b920a859e6db02bc77c0109479e09f6c29474c93a924a8458df236c5f709d92f"
+    }
+  },
+  "constraints": [
+    {
+      "id": "fill_rate",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "edf54107439c04f2346905ae5c7500d60d1fe7253dedf6a1880ba7ecd282c7b7"
+      }
+    },
+    {
+      "id": "days_of_stock",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "5bfd49c9bc1292c3c1638fe0220a55eacdbf3b9c5fd084fa10879ea75152e8bc"
+      }
+    },
+    {
+      "id": "storage_capacity",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "e9d82639f3bc2063351e64343e6542c49ef9655adad665ebdac4b5085707323c"
+      }
+    },
+    {
+      "id": "waste_limit",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "5206be9c136b1c24c40af163c88bcf760f17b51fa15bbe72fb98d96ec514b33f"
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "minimize_total_cost",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "0660ed9c6892ea0f3a473648a24c15d830c3e14432bce125b6552bd3af7af595"
+      }
+    },
+    {
+      "id": "minimize_lost_sales",
+      "version": "0.1.0",
+      "digest": {
+        "sha256": "3c03be245ef75f3d87b8bd9b0238f9e8d557a248bd6747a64e81bb98c498149a"
+      }
+    }
+  ],
+  "parts": [],
+  "cases": [
+    {
+      "path": "combinations/infeasible-no-order-days.json",
+      "digest": {
+        "sha256": "1a352df31d07b905eaa66d3b672adbca137afb7987f85324e87cb9aa4bea084b"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/infeasible-stock-expires-unsold.json",
+      "digest": {
+        "sha256": "9a0932349fa9ac140fdce8cac456093220794b57675149bb287e7a3399d9b160"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/instance-id-in-two-parts.json",
+      "digest": {
+        "sha256": "66142b6b3a0836f170d1d15bdcff8b41d22c53fe3913ff7425bbbf02aaf44fca"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/page-example.json",
+      "digest": {
+        "sha256": "a2d6dedaa4c5a108ab7ba62405a261c59476c3e5efb62478b3588f5f15bc5634"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "combinations/ranked-without-a-rank.json",
+      "digest": {
+        "sha256": "1a9f43619d83cea2dd25086ea3ad7a1927027c3507415b0278cee8e4f65fcd0b"
+      },
+      "layer": "problem_definition_input"
+    },
+    {
+      "path": "combinations/ranked.json",
+      "digest": {
+        "sha256": "d171d564f4a31c993650740d261c3588cbdf8e50e125e5565d49c2dfb87d5f4d"
+      },
+      "layer": "problem_definition_evaluation"
+    },
+    {
+      "path": "combinations/weighted-sum-of-every-part.json",
+      "digest": {
+        "sha256": "3f961f8c4c857cf4b693156e06b9cfcec2b1a0a3d27cee48038331464313838a"
+      },
+      "layer": "problem_definition_evaluation"
+    }
+  ],
+  "extensions": {}
+}

@@ -1,0 +1,142 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "feasible-plan",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for the page's worked example: every constraint selected hard and kept. Moved from inventory.replenishment 0.2.0 case feasible-plan, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "inventory.replenishment",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 7,
+      "products": [
+        {
+          "id": "milk",
+          "demand": [
+            10,
+            12,
+            8,
+            10,
+            14,
+            6,
+            10
+          ],
+          "initial_stock": 20,
+          "lead_time_days": 1,
+          "order_cost": 15,
+          "holding_cost": 0.25,
+          "unit_price": 1.5,
+          "shelf_life_days": 4,
+          "order_days": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "rice",
+          "demand": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "initial_stock": 15,
+          "lead_time_days": 2,
+          "order_cost": 30,
+          "holding_cost": 0.125,
+          "unit_price": 3
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [],
+    "solution": {
+      "orders": [
+        {
+          "product_id": "milk",
+          "quantities": [
+            22,
+            0,
+            22,
+            0,
+            6,
+            0,
+            0
+          ]
+        },
+        {
+          "product_id": "rice",
+          "quantities": [
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 0.0,
+    "metrics": [
+      {
+        "id": "total_cost",
+        "value": 104.625,
+        "reason": null
+      },
+      {
+        "id": "ordering_cost",
+        "value": 75,
+        "reason": null
+      },
+      {
+        "id": "holding_cost",
+        "value": 29.625,
+        "reason": null
+      },
+      {
+        "id": "waste_cost",
+        "value": 0.0,
+        "reason": null
+      },
+      {
+        "id": "lost_sales",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "fill_rate",
+        "value": 1.0,
+        "reason": null
+      },
+      {
+        "id": "expired_units",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "order_count",
+        "value": 4,
+        "reason": null
+      },
+      {
+        "id": "peak_storage_volume",
+        "value": null,
+        "reason": "a product has no unit_volume"
+      }
+    ],
+    "constraints": [],
+    "issues": []
+  }
+}

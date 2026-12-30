@@ -1,0 +1,87 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "labor-cost-without-hourly-cost",
+  "layer": "problem_definition_input",
+  "source": "Written for /employees/-/hourlyCost, required by minimize_labor_cost. Moved from scheduling.shifts 0.2.0 case labor-cost-without-hourly-cost, with its selection and input cut to the objective minimize_labor_cost",
+  "package": {
+    "kind": "objective",
+    "id": "minimize_labor_cost",
+    "version": "0.1.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-04"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1",
+          "hourlyCost": 20
+        },
+        {
+          "id": "e2"
+        },
+        {
+          "id": "e3",
+          "hourlyCost": 24.5
+        }
+      ],
+      "fixed": [
+        {
+          "employee": "e2",
+          "date": "2027-03-01",
+          "shift": "early"
+        }
+      ],
+      "history": [
+        {
+          "employee": "e3",
+          "date": "2027-02-28",
+          "shift": "night"
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_labor_cost",
+        "weight": 1,
+        "parameters": {
+          "scale": 1000
+        }
+      }
+    ],
+    "constraints": []
+  },
+  "expected": {
+    "valid": false,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [
+      {
+        "code": "MISSING_REQUIRED_DATA",
+        "path": "/input/employees/1/hourlyCost",
+        "message": "minimize_labor_cost needs every employee's hourly cost"
+      }
+    ]
+  }
+}

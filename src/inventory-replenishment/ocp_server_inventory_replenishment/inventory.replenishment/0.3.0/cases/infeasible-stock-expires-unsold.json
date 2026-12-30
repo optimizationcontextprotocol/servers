@@ -1,0 +1,63 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "infeasible-stock-expires-unsold",
+  "layer": "problem_definition_input",
+  "source": "An input that admits no plan, as inventory.replenishment 0.2.0's zero-demand did under its selection, on a smaller input: stock that expires before anyone demands it, with waste_limit hard and minimize_total_cost. It applies to every server that offers weighted_sum, minimize_total_cost and waste_limit hard.",
+  "package": {
+    "kind": "lock",
+    "id": "inventory.replenishment",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 2,
+      "products": [
+        {
+          "id": "yogurt",
+          "demand": [
+            0,
+            2
+          ],
+          "initial_stock": 3,
+          "lead_time_days": 0,
+          "order_cost": 5,
+          "holding_cost": 0.25,
+          "unit_price": 2,
+          "shelf_life_days": 1
+        }
+      ]
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_cost",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        }
+      }
+    ],
+    "constraints": [
+      {
+        "id": "waste_limit",
+        "instanceId": "waste_limit",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {
+          "maximum": 0
+        }
+      }
+    ]
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": null,
+    "metrics": [],
+    "constraints": [],
+    "issues": [],
+    "infeasible": {
+      "conflictSet": null,
+      "reason": "The definition check cannot try every solution: each of the input's 2 order quantities is an integer from 0 to 10^9, and the base's module lists no solutions. No plan keeps waste_limit at 0. Yogurt's 3 units in stock have a shelf life of 1 day, so they can be sold only on day 0, when none are demanded, and all 3 expire at the end of day 0, whatever is ordered."
+    }
+  }
+}

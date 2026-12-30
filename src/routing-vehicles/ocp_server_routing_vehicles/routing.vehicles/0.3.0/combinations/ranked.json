@@ -1,0 +1,344 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "ranked",
+  "layer": "problem_definition_evaluation",
+  "source": "Ranked combination on the plan of routing.vehicles 0.2.0's objectives-with-scales case: vehicles 2 at rank 1; distance 16500 at rank 2, resolution 1000, in bucket 16, counts as 16000; duration 4050 at rank 3 plus all_visits_assigned, soft, weight 1 x penalty 0: [2, 16000, 4050]. It applies only to a server that lists lexicographic in its combinedObjectiveForms.",
+  "request": {
+    "input": {
+      "depot": "hub",
+      "currency": "EUR",
+      "vehicles": [
+        {
+          "id": "v1",
+          "capacity": {
+            "weight": 600,
+            "volume": 2.5
+          },
+          "shift": {
+            "start": "2030-01-15T08:00:00Z",
+            "end": "2030-01-15T12:00:00Z"
+          }
+        },
+        {
+          "id": "v2",
+          "capacity": {
+            "weight": 700,
+            "volume": 2.5
+          },
+          "shift": {
+            "start": "2030-01-15T08:00:00Z",
+            "end": "2030-01-15T12:00:00Z"
+          },
+          "skills": [
+            "refrigerated"
+          ]
+        }
+      ],
+      "visits": [
+        {
+          "id": "a",
+          "demand": {
+            "weight": 300,
+            "volume": 1.2
+          },
+          "serviceTime": 300,
+          "timeWindow": {
+            "start": "2030-01-15T09:00:00Z",
+            "end": "2030-01-15T10:00:00Z"
+          },
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "b",
+          "demand": {
+            "weight": 200,
+            "volume": 0.8
+          },
+          "serviceTime": 300,
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "c",
+          "demand": {
+            "weight": 400,
+            "volume": 1.5
+          },
+          "serviceTime": 600,
+          "timeWindow": {
+            "start": "2030-01-15T09:00:00Z",
+            "end": "2030-01-15T11:00:00Z"
+          },
+          "requiredSkills": [
+            "refrigerated"
+          ],
+          "unassignedPenalty": 80
+        },
+        {
+          "id": "d",
+          "demand": {
+            "weight": 250,
+            "volume": 0.5
+          },
+          "serviceTime": 300,
+          "preassignedVehicle": "v2",
+          "unassignedPenalty": 80
+        }
+      ],
+      "matrix": {
+        "nodes": [
+          "hub",
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "distances": [
+          [
+            0,
+            2000,
+            3000,
+            4000,
+            5000
+          ],
+          [
+            2000,
+            0,
+            1500,
+            3500,
+            4500
+          ],
+          [
+            3000,
+            1500,
+            0,
+            2500,
+            3500
+          ],
+          [
+            4000,
+            3500,
+            2500,
+            0,
+            1000
+          ],
+          [
+            5000,
+            4500,
+            3500,
+            1000,
+            0
+          ]
+        ],
+        "durations": [
+          [
+            0,
+            200,
+            300,
+            400,
+            500
+          ],
+          [
+            200,
+            0,
+            150,
+            350,
+            450
+          ],
+          [
+            300,
+            150,
+            0,
+            250,
+            350
+          ],
+          [
+            400,
+            350,
+            250,
+            0,
+            100
+          ],
+          [
+            500,
+            450,
+            350,
+            100,
+            0
+          ]
+        ]
+      }
+    },
+    "objectives": [
+      {
+        "id": "minimize_vehicles_used",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        },
+        "rank": 1,
+        "resolution": 0
+      },
+      {
+        "id": "minimize_total_distance",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        },
+        "rank": 2,
+        "resolution": 1000
+      },
+      {
+        "id": "minimize_total_duration",
+        "weight": 1,
+        "parameters": {
+          "scale": 1
+        },
+        "rank": 3,
+        "resolution": 0
+      }
+    ],
+    "constraints": [
+      {
+        "id": "weight_capacity",
+        "instanceId": "weight_capacity",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "volume_capacity",
+        "instanceId": "volume_capacity",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "time_windows",
+        "instanceId": "time_windows",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "shifts",
+        "instanceId": "shifts",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      },
+      {
+        "id": "all_visits_assigned",
+        "instanceId": "all_visits_assigned",
+        "hardness": "soft",
+        "weight": 1,
+        "parameters": {},
+        "rank": 3
+      }
+    ],
+    "solution": {
+      "routes": [
+        {
+          "vehicle": "v1",
+          "departure": "2030-01-15T08:45:00Z",
+          "stops": [
+            {
+              "visit": "a",
+              "start": "2030-01-15T09:00:00Z"
+            },
+            {
+              "visit": "b",
+              "start": "2030-01-15T09:07:30Z"
+            }
+          ]
+        },
+        {
+          "vehicle": "v2",
+          "departure": "2030-01-15T08:50:00Z",
+          "stops": [
+            {
+              "visit": "c",
+              "start": "2030-01-15T09:00:00Z"
+            },
+            {
+              "visit": "d",
+              "start": "2030-01-15T09:11:40Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": [
+      2.0,
+      16000.0,
+      4050.0
+    ],
+    "metrics": [
+      {
+        "id": "total_distance",
+        "value": 16500,
+        "reason": null
+      },
+      {
+        "id": "total_duration",
+        "value": 4050,
+        "reason": null
+      },
+      {
+        "id": "vehicles_used",
+        "value": 2,
+        "reason": null
+      },
+      {
+        "id": "unassigned_visits",
+        "value": 0,
+        "reason": null
+      },
+      {
+        "id": "unassigned_penalty",
+        "value": 0,
+        "reason": null
+      }
+    ],
+    "constraints": [
+      {
+        "instanceId": "weight_capacity",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "volume_capacity",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "time_windows",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "shifts",
+        "violation": 0,
+        "penalty": null,
+        "locations": [],
+        "reason": null
+      },
+      {
+        "instanceId": "all_visits_assigned",
+        "violation": 0,
+        "penalty": 0,
+        "locations": [],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

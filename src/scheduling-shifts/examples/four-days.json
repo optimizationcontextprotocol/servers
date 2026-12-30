@@ -1,0 +1,98 @@
+{
+  "currency": "EUR",
+  "horizon": {
+    "start": "2027-03-01",
+    "end": "2027-03-04"
+  },
+  "shiftTypes": [
+    {
+      "id": "early",
+      "start": "06:00",
+      "end": "14:00"
+    },
+    {
+      "id": "late",
+      "start": "14:00",
+      "end": "22:00"
+    },
+    {
+      "id": "night",
+      "start": "21:30",
+      "end": "06:30"
+    }
+  ],
+  "employees": [
+    {
+      "id": "e1",
+      "hourlyCost": 20
+    },
+    {
+      "id": "e2",
+      "hourlyCost": 22.4
+    },
+    {
+      "id": "e3",
+      "hourlyCost": 24.5
+    }
+  ],
+  "coverage": [
+    {
+      "shiftType": "early",
+      "min": 1,
+      "max": 1,
+      "dates": [
+        "2027-03-01",
+        "2027-03-02",
+        "2027-03-03",
+        "2027-03-04"
+      ]
+    },
+    {
+      "shiftType": "late",
+      "min": 1,
+      "max": 1,
+      "dates": [
+        "2027-03-01",
+        "2027-03-02",
+        "2027-03-03",
+        "2027-03-04"
+      ]
+    },
+    {
+      "shiftType": "night",
+      "min": 1,
+      "max": 1,
+      "dates": [
+        "2027-03-04"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "employee": "e1",
+      "date": "2027-03-02",
+      "shift": null,
+      "weight": 2
+    },
+    {
+      "employee": "e3",
+      "date": "2027-03-01",
+      "shift": "late",
+      "weight": 1
+    }
+  ],
+  "fixed": [
+    {
+      "employee": "e2",
+      "date": "2027-03-01",
+      "shift": "early"
+    }
+  ],
+  "history": [
+    {
+      "employee": "e3",
+      "date": "2027-02-28",
+      "shift": "night"
+    }
+  ]
+}

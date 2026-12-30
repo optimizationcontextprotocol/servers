@@ -1,0 +1,100 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "same-day-delivery",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for a lead time of 0 and a shelf life of 1 day: an order arrives before the day's demand, and what is left at the end of the day expires. Moved from inventory.replenishment 0.2.0 case same-day-delivery, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "inventory.replenishment",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "currency": "EUR",
+      "horizon_days": 3,
+      "products": [
+        {
+          "id": "bread",
+          "demand": [
+            4,
+            4,
+            4
+          ],
+          "initial_stock": 0,
+          "lead_time_days": 0,
+          "order_cost": 2,
+          "holding_cost": 0.5,
+          "unit_price": 1,
+          "shelf_life_days": 1
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [],
+    "solution": {
+      "orders": [
+        {
+          "product_id": "bread",
+          "quantities": [
+            4,
+            5,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 0.0,
+    "metrics": [
+      {
+        "id": "total_cost",
+        "value": 7.0,
+        "reason": null
+      },
+      {
+        "id": "ordering_cost",
+        "value": 6,
+        "reason": null
+      },
+      {
+        "id": "holding_cost",
+        "value": 0.0,
+        "reason": null
+      },
+      {
+        "id": "waste_cost",
+        "value": 1,
+        "reason": null
+      },
+      {
+        "id": "lost_sales",
+        "value": 1,
+        "reason": null
+      },
+      {
+        "id": "fill_rate",
+        "value": 0.9166666666666666,
+        "reason": null
+      },
+      {
+        "id": "expired_units",
+        "value": 1,
+        "reason": null
+      },
+      {
+        "id": "order_count",
+        "value": 3,
+        "reason": null
+      },
+      {
+        "id": "peak_storage_volume",
+        "value": null,
+        "reason": "a product has no unit_volume"
+      }
+    ],
+    "constraints": [],
+    "issues": []
+  }
+}

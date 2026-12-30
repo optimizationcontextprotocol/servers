@@ -1,0 +1,144 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "visit-outside-window",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for time_windows: one visit starts early, one ends late",
+  "request": {
+    "input": {
+      "depot": "hub",
+      "currency": "EUR",
+      "vehicles": [
+        {
+          "id": "v1",
+          "capacity": {"weight": 600, "volume": 2.5},
+          "shift": {
+            "start": "2030-01-15T08:00:00Z",
+            "end": "2030-01-15T12:00:00Z"
+          }
+        },
+        {
+          "id": "v2",
+          "capacity": {"weight": 700, "volume": 2.5},
+          "shift": {
+            "start": "2030-01-15T08:00:00Z",
+            "end": "2030-01-15T12:00:00Z"
+          },
+          "skills": ["refrigerated"]
+        }
+      ],
+      "visits": [
+        {
+          "id": "a",
+          "demand": {"weight": 300, "volume": 1.2},
+          "serviceTime": 300,
+          "timeWindow": {
+            "start": "2030-01-15T09:00:00Z",
+            "end": "2030-01-15T10:00:00Z"
+          },
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "b",
+          "demand": {"weight": 200, "volume": 0.8},
+          "serviceTime": 300,
+          "unassignedPenalty": 50
+        },
+        {
+          "id": "c",
+          "demand": {"weight": 400, "volume": 1.5},
+          "serviceTime": 600,
+          "timeWindow": {
+            "start": "2030-01-15T09:00:00Z",
+            "end": "2030-01-15T11:00:00Z"
+          },
+          "requiredSkills": ["refrigerated"],
+          "unassignedPenalty": 80
+        },
+        {
+          "id": "d",
+          "demand": {"weight": 250, "volume": 0.5},
+          "serviceTime": 300,
+          "preassignedVehicle": "v2",
+          "unassignedPenalty": 80
+        }
+      ],
+      "matrix": {
+        "nodes": ["hub", "a", "b", "c", "d"],
+        "distances": [
+          [0, 2000, 3000, 4000, 5000],
+          [2000, 0, 1500, 3500, 4500],
+          [3000, 1500, 0, 2500, 3500],
+          [4000, 3500, 2500, 0, 1000],
+          [5000, 4500, 3500, 1000, 0]
+        ],
+        "durations": [
+          [0, 200, 300, 400, 500],
+          [200, 0, 150, 350, 450],
+          [300, 150, 0, 250, 350],
+          [400, 350, 250, 0, 100],
+          [500, 450, 350, 100, 0]
+        ]
+      }
+    },
+    "objectives": [
+      {
+        "id": "minimize_total_distance",
+        "weight": 1,
+        "parameters": {"scale": 1}
+      }
+    ],
+    "constraints": [
+      {
+        "id": "time_windows",
+        "instanceId": "time_windows",
+        "hardness": "hard",
+        "weight": null,
+        "parameters": {}
+      }
+    ],
+    "solution": {
+      "routes": [
+        {
+          "vehicle": "v1",
+          "departure": "2030-01-15T08:45:00Z",
+          "stops": [
+            {"visit": "b", "start": "2030-01-15T08:50:00Z"},
+            {"visit": "a", "start": "2030-01-15T08:57:30Z"}
+          ]
+        },
+        {
+          "vehicle": "v2",
+          "departure": "2030-01-15T10:50:00Z",
+          "stops": [
+            {"visit": "c", "start": "2030-01-15T10:56:40Z"},
+            {"visit": "d", "start": "2030-01-15T11:08:20Z"}
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 16500,
+    "metrics": [
+      {"id": "total_distance", "value": 16500, "reason": null},
+      {"id": "total_duration", "value": 3150, "reason": null},
+      {"id": "vehicles_used", "value": 2, "reason": null},
+      {"id": "unassigned_visits", "value": 0, "reason": null},
+      {"id": "unassigned_penalty", "value": 0, "reason": null}
+    ],
+    "constraints": [
+      {
+        "instanceId": "time_windows",
+        "violation": 550,
+        "penalty": null,
+        "locations": [
+          {"path": "/solution/routes/0/stops/1", "amount": 150},
+          {"path": "/solution/routes/1/stops/0", "amount": 400}
+        ],
+        "reason": null
+      }
+    ],
+    "issues": []
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "kind": "ProblemDefinitionCaseFile",
+  "name": "fixed-empty",
+  "layer": "problem_definition_evaluation",
+  "source": "Written for /fixed sent empty: the plan that broke the fixed entry is valid. Moved from scheduling.shifts 0.2.0 case fixed-empty, with its selection and input cut to the base",
+  "package": {
+    "kind": "base",
+    "id": "scheduling.shifts",
+    "version": "0.3.0"
+  },
+  "request": {
+    "input": {
+      "horizon": {
+        "start": "2027-03-01",
+        "end": "2027-03-04"
+      },
+      "shiftTypes": [
+        {
+          "id": "early",
+          "start": "06:00",
+          "end": "14:00"
+        },
+        {
+          "id": "late",
+          "start": "14:00",
+          "end": "22:00"
+        },
+        {
+          "id": "night",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "employees": [
+        {
+          "id": "e1"
+        },
+        {
+          "id": "e2"
+        },
+        {
+          "id": "e3"
+        }
+      ],
+      "fixed": [],
+      "history": [
+        {
+          "employee": "e3",
+          "date": "2027-02-28",
+          "shift": "night"
+        }
+      ]
+    },
+    "objectives": [],
+    "constraints": [],
+    "solution": {
+      "schedule": [
+        {
+          "employee": "e1",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": null
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "early"
+            }
+          ]
+        },
+        {
+          "employee": "e2",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "early"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": null
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "night"
+            }
+          ]
+        },
+        {
+          "employee": "e3",
+          "days": [
+            {
+              "date": "2027-03-01",
+              "shift": null
+            },
+            {
+              "date": "2027-03-02",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-03",
+              "shift": "late"
+            },
+            {
+              "date": "2027-03-04",
+              "shift": "late"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "valid": true,
+    "combinedObjective": 0.0,
+    "metrics": [
+      {
+        "id": "labor_cost",
+        "value": null,
+        "reason": "no hourly cost for e1, e2, e3"
+      },
+      {
+        "id": "workload_spread",
+        "value": 1.0,
+        "reason": null
+      }
+    ],
+    "constraints": [],
+    "issues": []
+  }
+}

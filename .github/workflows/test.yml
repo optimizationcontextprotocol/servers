@@ -1,0 +1,43 @@
+# Lint and test each reference server from its own folder, with the SDK its uv.lock pins, and compare its
+# definition packages with the specification, checked out next to this repository.
+
+name: test
+
+on:
+  push:
+    branches: [main, draft]
+  pull_request:
+    branches: [main, draft]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.server }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [routing-vehicles, scheduling-shifts, inventory-replenishment]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: servers
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: optimizationcontextprotocol/optimizationcontextprotocol
+          path: optimizationcontextprotocol
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@e92bafb6253dcd438e0484186d7669ea7a8ca1cc # v6.4.3
+      - name: Install what uv.lock pins
+        working-directory: servers/src/${{ matrix.server }}
+        run: uv sync --locked
+      - run: uv run --no-sync ruff check
+        working-directory: servers/src/${{ matrix.server }}
+      - run: uv run --no-sync ruff format --check
+        working-directory: servers/src/${{ matrix.server }}
+      - run: uv run --no-sync pytest
+        working-directory: servers/src/${{ matrix.server }}
